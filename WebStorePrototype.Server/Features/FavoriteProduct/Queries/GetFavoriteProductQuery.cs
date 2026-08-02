@@ -12,7 +12,7 @@ using FProduct = DAL.Models.FavoriteProduct;
 
 namespace WebStorePrototype.Server.Features.FavoriteProduct.Queries
 {
-    public record class GetFavoriteProductQuery(Guid favoriteProductId) : IRequest<FavoriteProductDTO>;
+    public record GetFavoriteProductQuery(Guid favoriteProductId) : IRequest<FavoriteProductDTO>;
     public class GetFavoriteProductHandler : IRequestHandler<GetFavoriteProductQuery, FavoriteProductDTO>
     {
         private readonly Repo<FProduct> _favoriteRepo;

@@ -1,0 +1,8 @@
+
+.container{
+    height: 80vh;
+    min-height: 60vh;
+    max-width: 70vw;
+    background: #F7F7F7;
+    padding: 1rem;
+}

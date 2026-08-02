@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Product } from '../../interfaces/product';
-import { ProductCardComponent } from "../product-card-component/product-card-component";
+import { ProductCardComponent } from "../Product/product-card-component/product-card-component";
 import { ProductImage } from '../../interfaces/product-image';
 
 @Component({

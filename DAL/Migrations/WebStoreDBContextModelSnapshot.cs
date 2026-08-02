@@ -128,7 +128,12 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("UserStoreId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserStoreId");
 
                     b.ToTable("Locations");
                 });
@@ -155,9 +160,44 @@ namespace DAL.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("UserStoreId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("UserStoreId");
+
                     b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("DAL.Models.PaymentMethod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserStoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserStoreId");
+
+                    b.ToTable("PaymentMethods");
                 });
 
             modelBuilder.Entity("DAL.Models.Product", b =>
@@ -190,9 +230,6 @@ namespace DAL.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("OrderId")
-                        .HasColumnType("uuid");
-
                     b.Property<long>("Price")
                         .HasColumnType("bigint");
 
@@ -203,11 +240,14 @@ namespace DAL.Migrations
                     b.Property<Guid>("SubcategoryId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("UserStoreId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderId");
-
                     b.HasIndex("SubcategoryId");
+
+                    b.HasIndex("UserStoreId");
 
                     b.ToTable("Products");
                 });
@@ -287,26 +327,26 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Comment")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("ProductId")
+                    b.Property<Guid?>("ProductId")
                         .HasColumnType("uuid");
 
                     b.Property<double>("Rating")
                         .HasColumnType("double precision");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("UserStoreId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("UserStoreId");
 
                     b.ToTable("Reviews");
                 });
@@ -359,6 +399,52 @@ namespace DAL.Migrations
                     b.ToTable("Subcategories");
                 });
 
+            modelBuilder.Entity("DAL.Models.UserStore", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("Rating")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserStoreNotificationsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserStoreNotificationsId")
+                        .IsUnique();
+
+                    b.ToTable("UserStores");
+                });
+
+            modelBuilder.Entity("DAL.Models.UserStoreNotifiactions", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserStoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserStoreNotifiactions");
+                });
+
             modelBuilder.Entity("DAL.Models.ViewedProduct", b =>
                 {
                     b.Property<Guid>("Id")
@@ -379,6 +465,21 @@ namespace DAL.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("ViewedProducts");
+                });
+
+            modelBuilder.Entity("OrderProduct", b =>
+                {
+                    b.Property<Guid>("OrdersId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("OrdersId", "ProductsId");
+
+                    b.HasIndex("ProductsId");
+
+                    b.ToTable("OrderProducts", (string)null);
                 });
 
             modelBuilder.Entity("DAL.Models.CartProduct", b =>
@@ -424,29 +525,19 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("DAL.Models.Location", b =>
                 {
-                    b.OwnsOne("DAL.Models.FullAddress", "Address", b1 =>
+                    b.HasOne("DAL.Models.UserStore", "UserStore")
+                        .WithMany("Locations")
+                        .HasForeignKey("UserStoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("DAL.Models.AddressInfo", "Address", b1 =>
                         {
                             b1.Property<Guid>("LocationId")
                                 .HasColumnType("uuid");
 
-                            b1.Property<string>("City")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("character varying(50)");
-
                             b1.Property<int>("HouseNumber")
-                                .HasMaxLength(10)
                                 .HasColumnType("integer");
-
-                            b1.Property<string>("PostalCode")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("character varying(50)");
-
-                            b1.Property<string>("Street")
-                                .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("character varying(100)");
 
                             b1.HasKey("LocationId");
 
@@ -454,25 +545,135 @@ namespace DAL.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("LocationId");
+
+                            b1.OwnsOne("DAL.Models.CityInfo", "City", b2 =>
+                                {
+                                    b2.Property<Guid>("AddressInfoLocationId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("Country")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("District")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("Name")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("PostalCode")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("character varying(20)");
+
+                                    b2.Property<string>("State")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.HasKey("AddressInfoLocationId");
+
+                                    b2.ToTable("Locations");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AddressInfoLocationId");
+                                });
+
+                            b1.OwnsOne("DAL.Models.StreetInfo", "Street", b2 =>
+                                {
+                                    b2.Property<Guid>("AddressInfoLocationId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("City")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("Name")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("PostalCode")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("character varying(20)");
+
+                                    b2.Property<string>("State")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("Suburb")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.HasKey("AddressInfoLocationId");
+
+                                    b2.ToTable("Locations");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AddressInfoLocationId");
+                                });
+
+                            b1.Navigation("City")
+                                .IsRequired();
+
+                            b1.Navigation("Street")
+                                .IsRequired();
                         });
 
                     b.Navigation("Address")
                         .IsRequired();
+
+                    b.Navigation("UserStore");
+                });
+
+            modelBuilder.Entity("DAL.Models.Order", b =>
+                {
+                    b.HasOne("DAL.Models.UserStore", "UserStore")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserStoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserStore");
+                });
+
+            modelBuilder.Entity("DAL.Models.PaymentMethod", b =>
+                {
+                    b.HasOne("DAL.Models.UserStore", "UserStore")
+                        .WithMany("PaymentMethods")
+                        .HasForeignKey("UserStoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserStore");
                 });
 
             modelBuilder.Entity("DAL.Models.Product", b =>
                 {
-                    b.HasOne("DAL.Models.Order", null)
-                        .WithMany("Products")
-                        .HasForeignKey("OrderId");
-
                     b.HasOne("DAL.Models.Subcategory", "Subcategory")
                         .WithMany("Products")
                         .HasForeignKey("SubcategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("DAL.Models.UserStore", "UserStore")
+                        .WithMany("Products")
+                        .HasForeignKey("UserStoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Subcategory");
+
+                    b.Navigation("UserStore");
                 });
 
             modelBuilder.Entity("DAL.Models.ProductAttibuteGroup", b =>
@@ -521,10 +722,71 @@ namespace DAL.Migrations
                     b.HasOne("DAL.Models.Product", "Product")
                         .WithMany("Reviews")
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("DAL.Models.UserStore", "UserStore")
+                        .WithMany("Reviews")
+                        .HasForeignKey("UserStoreId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.OwnsMany("DAL.Models.Comment", "Comments", b1 =>
+                        {
+                            b1.Property<Guid>("ReviewId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .HasColumnType("character varying(1024)");
+
+                            b1.Property<string>("UserId")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("ReviewId", "Id");
+
+                            b1.ToTable("Reviews_Comments");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReviewId");
+                        });
+
+                    b.OwnsOne("DAL.Models.Comment", "UserComment", b1 =>
+                        {
+                            b1.Property<Guid>("ReviewId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .HasColumnType("character varying(1024)");
+
+                            b1.Property<string>("UserId")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("ReviewId");
+
+                            b1.ToTable("Reviews");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReviewId");
+                        });
+
+                    b.Navigation("Comments");
 
                     b.Navigation("Product");
+
+                    b.Navigation("UserComment")
+                        .IsRequired();
+
+                    b.Navigation("UserStore");
                 });
 
             modelBuilder.Entity("DAL.Models.Stock", b =>
@@ -557,6 +819,55 @@ namespace DAL.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("DAL.Models.UserStore", b =>
+                {
+                    b.HasOne("DAL.Models.UserStoreNotifiactions", "UserStoreNotifications")
+                        .WithOne("UserStore")
+                        .HasForeignKey("DAL.Models.UserStore", "UserStoreNotificationsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserStoreNotifications");
+                });
+
+            modelBuilder.Entity("DAL.Models.UserStoreNotifiactions", b =>
+                {
+                    b.OwnsMany("DAL.Models.Notification", "Notifications", b1 =>
+                        {
+                            b1.Property<Guid>("UserStoreNotifiactionsId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .HasColumnType("character varying(1024)");
+
+                            b1.Property<string>("ThumbnailUrl")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.HasKey("UserStoreNotifiactionsId", "Id");
+
+                            b1.ToTable("Notification");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserStoreNotifiactionsId");
+                        });
+
+                    b.Navigation("Notifications");
+                });
+
             modelBuilder.Entity("DAL.Models.ViewedProduct", b =>
                 {
                     b.HasOne("DAL.Models.Product", "Product")
@@ -568,6 +879,21 @@ namespace DAL.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("OrderProduct", b =>
+                {
+                    b.HasOne("DAL.Models.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrdersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DAL.Models.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DAL.Models.Category", b =>
                 {
                     b.Navigation("Subcategories");
@@ -576,11 +902,6 @@ namespace DAL.Migrations
             modelBuilder.Entity("DAL.Models.Location", b =>
                 {
                     b.Navigation("Stocks");
-                });
-
-            modelBuilder.Entity("DAL.Models.Order", b =>
-                {
-                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("DAL.Models.Product", b =>
@@ -614,6 +935,25 @@ namespace DAL.Migrations
                     b.Navigation("ProductAttibuteGroups");
 
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("DAL.Models.UserStore", b =>
+                {
+                    b.Navigation("Locations");
+
+                    b.Navigation("Orders");
+
+                    b.Navigation("PaymentMethods");
+
+                    b.Navigation("Products");
+
+                    b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("DAL.Models.UserStoreNotifiactions", b =>
+                {
+                    b.Navigation("UserStore")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

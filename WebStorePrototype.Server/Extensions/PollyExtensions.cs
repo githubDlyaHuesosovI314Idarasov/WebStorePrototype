@@ -10,7 +10,7 @@ namespace WebStorePrototype.Server.Extensions
 {
     public static class PollyExtensions
     {
-        public static IServiceCollection AddKeycloakService(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddKeycloakService(this IServiceCollection services)
         {
             services.AddHttpClient<KeycloakUserService>().AddResilienceHandler("keycloak-pipeline", pipeline =>
             {

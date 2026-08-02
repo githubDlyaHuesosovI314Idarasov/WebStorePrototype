@@ -35,9 +35,9 @@
                 "glob": "**/*",
                 "input": "public"
               }
-
             ],
             "styles": [
+              "src/material-theme.scss",
               "src/styles.css"
             ]
           },
@@ -112,6 +112,120 @@
               "src/**/*.ts",
               "src/**/*.html"
             ]
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "webstoreprototype.client:build",
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "webstoreprototype.client:build",
+            "outputDir": "dist/storybook/webstoreprototype.client"
+          }
+        }
+      }
+    },
+    "keycloak-theme": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "sass"
+        }
+      },
+      "root": "projects/keycloak-theme",
+      "sourceRoot": "projects/keycloak-theme/src",
+      "prefix": "kc",
+      "architect": {
+        "build": {
+          "builder": "@analogjs/platform:vite",
+          "options": {
+            "configFile": "projects/keycloak-theme/vite.config.ts",
+            "outputPath": "projects/keycloak-theme/dist",
+            "main": "projects/keycloak-theme/src/main.ts",
+            "index": "projects/keycloak-theme/index.html",
+            "tsConfig": "projects/keycloak-theme/tsconfig.app.json",
+            "inlineStyleLanguage": "sass",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/keycloak-theme/public"
+              }
+            ],
+            "styles": [
+              "projects/keycloak-theme/src/styles.sass"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@analogjs/platform:vite-dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "keycloak-theme:build:production",
+              "port": 5173
+            },
+            "development": {
+              "buildTarget": "keycloak-theme:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/keycloak-theme/**/*.ts",
+              "projects/keycloak-theme/**/*.html"
+            ],
+            "eslintConfig": "projects/keycloak-theme/eslint.config.js"
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": "projects/keycloak-theme/.storybook",
+            "browserTarget": "keycloak-theme:build",
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": "projects/keycloak-theme/.storybook",
+            "browserTarget": "keycloak-theme:build",
+            "outputDir": "dist/storybook/keycloak-theme"
           }
         }
       }

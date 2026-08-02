@@ -23,47 +23,42 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<Category?>> GetAsync(Guid id)
+        public async Task<Category?> GetAsync(Guid id)
         {
             var category = await _mediator.Send(new GetByIdQuery<Category>(id));
-            if (category == null) return NotFound();
-            return Ok(category);
+            return category;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Category>>> GetAllAsync()
+        public async Task<IEnumerable<Category>> GetAllAsync()
         {
             var categories = await _mediator.Send(new GetAllQuery<Category>());
-            return Ok(categories);
+            return categories;
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Category category)
+        public async Task Create(Category category)
         {
             await _mediator.Send(new CreateCommand<Category>(category));
-            return Created();
         }
 
         [HttpPut]
-        public async Task<IActionResult> Update(Category category)
+        public async Task Update(Category category)
         {
             await _mediator.Send(new UpdateCommand<Category>(category));
-            return Ok(category);
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task Delete(Guid id)
         {
             await _mediator.Send(new DeleteCommand<Category>(id));
-            return NoContent();
-
         }
 
         [HttpGet("batch")]
-        public async Task<ActionResult<IEnumerable<Category>>> Batch(List<Guid> ids)
+        public async Task<IEnumerable<Category>> Batch(List<Guid> ids)
         {
             var categories = await _mediator.Send(new GetBatchQuery<Category>(ids));
-            return Ok(categories);
+            return categories;
         }
     }
 }

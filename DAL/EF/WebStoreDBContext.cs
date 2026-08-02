@@ -12,6 +12,10 @@ namespace DAL.EF
     public class WebStoreDBContext : DbContext
     {
         public WebStoreDBContext(DbContextOptions<WebStoreDBContext> options) : base(options) { }
+
+        public DbSet<UserStore> UserStores { get; set; }
+        public DbSet<UserStoreNotifiactions> UserStoreNotifiactions { get; set; }
+        public DbSet<PaymentMethod> PaymentMethods { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<FavoriteProduct> FavoriteProducts { get; set; }

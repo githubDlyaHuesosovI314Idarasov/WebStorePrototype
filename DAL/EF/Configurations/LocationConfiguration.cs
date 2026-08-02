@@ -12,12 +12,28 @@ namespace DAL.EF.Configurations
         public void Configure(EntityTypeBuilder<Location> builder)
         {
             builder.HasMany(x => x.Stocks).WithOne(x => x.Location).HasForeignKey(x => x.LocationId);
+            builder.HasOne(x => x.UserStore).WithMany(x => x.Locations).HasForeignKey(x => x.UserStoreId);
             builder.OwnsOne(x => x.Address, a =>
             {
-                a.Property(p => p.Street).HasMaxLength(100);
-                a.Property(p => p.City).HasMaxLength(50);
-                a.Property(p => p.HouseNumber).HasMaxLength(10);
-                a.Property(p => p.PostalCode).HasMaxLength(50);
+                a.OwnsOne(x => x.City, c =>
+                {
+                    c.Property(p => p.Name).HasMaxLength(100);
+                    c.Property(p => p.State).HasMaxLength(100);
+                    c.Property(p => p.District).HasMaxLength(100);
+                    c.Property(p => p.Country).HasMaxLength(100);
+                    c.Property(p => p.PostalCode).HasMaxLength(20);
+                });
+
+                a.OwnsOne(x => x.Street, s =>
+                {
+                    s.Property(p => p.Name).HasMaxLength(100);
+                    s.Property(p => p.State).HasMaxLength(100);
+                    s.Property(p => p.City).HasMaxLength(100);
+                    s.Property(p => p.Suburb).HasMaxLength(100);
+                    s.Property(p => p.PostalCode).HasMaxLength(20);
+                });
+
+                a.Property(p => p.HouseNumber);
             });
         }
     }

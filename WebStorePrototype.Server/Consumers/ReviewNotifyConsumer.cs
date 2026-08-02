@@ -5,8 +5,8 @@ namespace WebStorePrototype.Server.Consumers
 {
     public class ReviewNotifyConsumer : IConsumer<ReviewNotify>
     {
-        private readonly ILogger _logger;
-        public ReviewNotifyConsumer(ILogger logger)
+        private readonly ILogger<ReviewNotifyConsumer> _logger;
+        public ReviewNotifyConsumer(ILogger<ReviewNotifyConsumer> logger)
         {
             _logger = logger;
         }

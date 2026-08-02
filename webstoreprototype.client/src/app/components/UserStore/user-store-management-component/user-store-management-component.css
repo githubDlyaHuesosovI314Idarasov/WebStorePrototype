@@ -1,0 +1,16 @@
+ul{
+    background-color: #f8f9fa;
+    color: #f8f9fa;
+}
+
+.list-group-item a {
+  border-radius: inherit;
+  transition: background-color .15s ease;
+}
+.list-group-item a:hover {
+  background-color: #f1f3f5;
+}
+.list-group-item a.active-item {
+  background-color: #f1f3f5;
+  font-weight: 500;
+}

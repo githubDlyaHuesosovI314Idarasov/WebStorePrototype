@@ -1,0 +1,13 @@
+<div class="container">
+    @for(deliveryService of deliverySerivces; track $index){
+        <div class="d-flex flex-row">
+            <div class="flex-col">
+                <img src="{{deliveryService.thumbnailUrl}}"/>
+            </div>
+            <div class="flex-col">
+                {{deliveryService.name}}
+            </div>
+        </div>
+    }
+</div>
+

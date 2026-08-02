@@ -4,9 +4,9 @@ namespace WebStorePrototype.Server.Services.Handlers
 {
     public class LoggingHandler : DelegatingHandler
     {
-        private readonly ILogger _logger;
+        private readonly ILogger<LoggingHandler> _logger;
         private readonly Stopwatch _stopwatch = new();
-        public LoggingHandler(ILogger logger)
+        public LoggingHandler(ILogger<LoggingHandler> logger)
         {
             _logger = logger;
         }

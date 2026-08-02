@@ -16,11 +16,15 @@ namespace DAL.Models
         public Boolean IsOnSale { get; set; }
         public Boolean IsCouponApplicable { get; set; }
         public Boolean IsInStock { get; set; }
+        
 
 
         [ForeignKey("SubcategoryId")]
         public Guid SubcategoryId { get; set; }
+        public Guid UserStoreId { get; set; }
         public Subcategory Subcategory { get; set; } = null!;
+        public UserStore UserStore { get; set; } = null!;
+        public IEnumerable<Order> Orders { get; set; } = new List<Order>();
         public IEnumerable<Stock> Stocks { get; set; } = new List<Stock>();
         public IEnumerable<ProductImage> Images { get; set; } = new List<ProductImage>();
         public IEnumerable<Review> Reviews { get; set; } = new List<Review>();

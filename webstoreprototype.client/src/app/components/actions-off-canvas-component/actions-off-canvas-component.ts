@@ -7,7 +7,7 @@ import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, ReadyArgs, typeEventArgs} fro
 import { RegisterLinkComponent } from "../register-link-component/register-link-component";
 import { LoginLinkComponent } from "../login-link-component/login-link-component";
 import { LogoutLinkComponent } from "../logout-link-component/logout-link-component";
-import { ProfileLinkComponent } from "../profile-link-component/profile-link-component";
+import { ProfileLinkComponent } from "../Profile/profile-link-component/profile-link-component";
 
 @Component({
   selector: 'app-actions-off-canvas-component',

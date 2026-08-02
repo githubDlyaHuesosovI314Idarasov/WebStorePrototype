@@ -23,47 +23,43 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<Stock?>> Get(Guid id)
+        public async Task<Stock?> Get(Guid id)
         {
             var stock = await _mediator.Send(new GetByIdQuery<Stock>(id));
-            return Ok(stock);
+            return stock;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Stock>>> GetAll()
+        public async Task<IEnumerable<Stock>> GetAll()
         {
             var stocks = await _mediator.Send(new GetAllQuery<Stock>());
-            return Ok(stocks);
+            return stocks;
 
         }
 
         [HttpPost]
-        public async Task<ActionResult<Stock>> Create(Stock stock)
+        public async Task Create(Stock stock)
         {
             await _mediator.Send(new CreateCommand<Stock>(stock));
-            return Created();
         }
 
         [HttpPut]
-        public async Task<ActionResult<Stock>> Update(Stock stock)
+        public async Task Update(Stock stock)
         {
             await _mediator.Send(new UpdateCommand<Stock>(stock));
-            return Ok(stock);
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task Delete(Guid id)
         {
             await _mediator.Send(new DeleteCommand<Stock>(id));
-            return NoContent();
-
         }
 
         [HttpGet("batch")]
-        public async Task<ActionResult<IEnumerable<Stock>>> Batch(List<Guid> ids)
+        public async Task<IEnumerable<Stock>> Batch(List<Guid> ids)
         {
             var stocks = await _mediator.Send(new GetBatchQuery<Stock>(ids));
-            return Ok(stocks);
+            return stocks;
         }
     }
 }

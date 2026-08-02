@@ -21,6 +21,9 @@ namespace DAL.EF.Configurations
                 p.Property(c => c.Text).HasMaxLength(1024);
                 p.Property(c => c.UserId);
             });
+            builder.HasOne(x => x.Product).WithMany(x => x.Reviews).HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(x => x.UserStore).WithMany(x => x.Reviews).HasForeignKey(x => x.UserStoreId).OnDelete(DeleteBehavior.Cascade);
+
         }
     }
 }

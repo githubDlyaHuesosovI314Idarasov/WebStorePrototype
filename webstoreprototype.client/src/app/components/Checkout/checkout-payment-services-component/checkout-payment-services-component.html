@@ -1,0 +1,12 @@
+<div class="container">
+    @for(paymentService of paymentServices; track $index){
+        <div class="d-flex flex-row">
+            <div class="flex-col">
+                <img src="{{paymentService.thumbnailUrl}}"/>
+            </div>
+            <div class="flex-col">
+                {{paymentService.name}}
+            </div>
+        </div>
+    }
+</div>

@@ -20,29 +20,27 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<CartProductDTO>> GetComapedProductAsync([FromQuery] Guid id)
+        public async Task<ComparedProductDTO> GetComapedProductAsync([FromQuery] Guid id)
         {
-            return Ok(await _mediator.Send(new GetComparedProductQuery(id)));
+            return await _mediator.Send(new GetComparedProductQuery(id));
         }
 
         [HttpPost("{productId:guid}")]
-        public async Task<IActionResult> AddComparedProduct([FromQuery] Guid productId, [FromQuery] String? userId)
+        public async Task AddComparedProduct([FromQuery] Guid productId, [FromQuery] String? userId)
         {
             await _mediator.Send(new AddComparedProductCommand(productId, userId));
-            return Created();
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> RemoveComparedProduct([FromQuery] Guid id)
+        public async Task RemoveComparedProduct([FromQuery] Guid id)
         {
             await _mediator.Send(new RemoveComparedProductCommand(id));
-            return NoContent();
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateComparedProduct([FromQuery] ComparedProduct product)
+        public async Task UpdateComparedProduct([FromQuery] ComparedProduct product)
         {
-            return Ok(await _mediator.Send(new UpdateComparedProductCommand(product)));
+            await _mediator.Send(new UpdateComparedProductCommand(product));
         }
     }
 }

@@ -36,5 +36,11 @@ namespace WebStorePrototype.Server.Controllers
             }
             return Ok(user);
         }
+
+        [HttpPost]
+        public async Task CreateUser()
+        {
+
+        }
     }
 }

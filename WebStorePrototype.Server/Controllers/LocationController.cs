@@ -20,48 +20,43 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<Location?>> Get(Guid id)
+        public async Task<Location?> Get(Guid id)
         {
             var location = await _mediator.Send(new GetByIdQuery<Location>(id));
-            if(location == null) return NotFound();
-            return Ok(location);
+            return location;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Location>>> GetAll()
+        public async Task<IEnumerable<Location>> GetAll()
         {
             var locations = await _mediator.Send(new GetAllQuery<Location>());
-            return Ok(locations);
+            return locations;
         }
 
         [HttpPost]
-        public async Task<ActionResult<Location>> Create(Location location)
+        public async Task Create(Location location)
         {
             await _mediator.Send(new CreateCommand<Location>(location));
-            return Created();
         }
 
         [HttpPut]
-        public async Task<ActionResult<Location>> Update(Location location)
+        public async Task Update(Location location)
         {
             var updatedLocation = await _mediator.Send(new UpdateCommand<Location>(location));
-            return Ok(location);
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task Delete(Guid id)
         {
             await _mediator.Send(new DeleteCommand<Location>(id));
-      
-            return NoContent();
 
         }
 
         [HttpGet("batch")]
-        public async Task<ActionResult<IEnumerable<Location>>> Batch(List<Guid> ids)
+        public async Task<IEnumerable<Location>> Batch(List<Guid> ids)
         {
             var locations = await _mediator.Send(new GetBatchQuery<Location>(ids));
-            return Ok(locations);
+            return locations;
         }
 
     }

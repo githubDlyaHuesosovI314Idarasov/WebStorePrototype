@@ -25,53 +25,49 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<Review?>> Get(Guid id)
+        public async Task<Review?> Get(Guid id)
         {
             var review = await _mediator.Send(new GetByIdQuery<Review>(id));
-            return Ok(review);
+            return review;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Review>>> GetAll()
+        public async Task<IEnumerable<Review>> GetAll()
         {
             var reviews = await _mediator.Send(new GetAllQuery<Review>());
-            return Ok(reviews);
+            return reviews;
         }
 
         [HttpPost]
-        public async Task<ActionResult<Review>> Create(Review review)
+        public async Task Create(Review review)
         {
             await _mediator.Send(new CreateCommand<Review>(review));
-            return Created();
         }
 
         [HttpPut]
-        public async Task<ActionResult<Review>> Update(Review review)
+        public async Task Update(Review review)
         {
             await _mediator.Send(new UpdateCommand<Review>(review));
-            return Ok(review);
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task Delete(Guid id)
         {
             await _mediator.Send(new DeleteCommand<Review>(id));
-            return NoContent();
         }
 
         [HttpGet("batch")]
-        public async Task<ActionResult<IEnumerable<Review>>> Batch(List<Guid> ids)
+        public async Task<IEnumerable<Review>> Batch(List<Guid> ids)
         {
             var reviews = await _mediator.Send(new GetBatchQuery<Review>(ids));
-            return Ok(reviews);
+            return reviews;
         }
 
         [HttpPost("publish")]
-        public async Task<IActionResult> Publish(Review review)
+        public async Task Publish(Review review)
         {
             var reviewNotify = _mapper.Map<ReviewNotify>(review);
             await _mediator.Publish(reviewNotify);
-            return Ok();
         }
     }
 } 

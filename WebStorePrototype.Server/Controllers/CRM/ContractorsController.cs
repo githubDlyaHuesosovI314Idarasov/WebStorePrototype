@@ -7,7 +7,7 @@ using WebStorePrototype.Server.Models.CRM_API.Data;
 using WebStorePrototype.Server.Models.CRM_API.QueryParams;
 using WebStorePrototype.Server.Models.CRM_API.Response;
 using WebStorePrototype.Server.Models.DTO_s.CRM;
-using WebStorePrototype.Server.Services.CRM;
+using WebStorePrototype.Server.Services.API.CRM;
 
 namespace WebStorePrototype.Server.Controllers.CRM
 {

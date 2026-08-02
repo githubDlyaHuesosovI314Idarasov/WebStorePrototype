@@ -25,35 +25,33 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<IEnumerable<ViewedProductDTO>>> GetViewedProductsAsync([FromQuery] Guid id) {
-            return Ok(await _mediator.Send(new GetViewedProductsQuery(id)));
+        public async Task<ViewedProductDTO> GetViewedProductsAsync([FromQuery] Guid id) {
+            return await _mediator.Send(new GetViewedProductsQuery(id));
         }
 
         [HttpPost("{productId:guid}")]
-        public async Task<IActionResult> AddViewedProductProducts(Guid productId, [FromQuery] String? userId) 
+        public async Task AddViewedProductProducts(Guid productId, [FromQuery] String? userId) 
         {
             await _mediator.Send(new AddViewedProductCommand(productId, userId));
-            return Created();
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> RemoveFavoriteProduct(Guid id)
+        public async Task RemoveFavoriteProduct(Guid id)
         {
             await _mediator.Send(new RemoveViewedProductCommand(id));
-            return NoContent();
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateFavoriteProduct(FavoriteProduct product)
+        public async Task UpdateFavoriteProduct(FavoriteProduct product)
         {
-            return Ok( await _mediator.Send(new UpdateFavoriteProductCommand(product)));
+            await _mediator.Send(new UpdateFavoriteProductCommand(product));
         }
 
         [HttpGet("batch")]
-        public async Task<ActionResult<IEnumerable<ViewedProduct>>> Batch(List<Guid> ids)
+        public async Task<IEnumerable<ViewedProduct>> Batch(List<Guid> ids)
         {
             var viewedProducts = await _mediator.Send(new GetBatchQuery<ViewedProduct>(ids));
-            return Ok(viewedProducts);
+            return viewedProducts;
         }
 
 

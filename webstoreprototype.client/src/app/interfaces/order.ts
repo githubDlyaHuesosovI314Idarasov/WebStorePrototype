@@ -1,3 +1,4 @@
+import { OrderStatus } from "../shared/enums/order-status";
 import { Entity } from "./entity";
 import { Product } from "./product";
 import { User } from "./user";
@@ -14,10 +15,4 @@ export interface Order extends Entity {
     products: Array<Product>;
 }
 
-enum OrderStatus{
-    Pending,
-    Processing,
-    Shipped,
-    Delivered,
-    Cancelled
-}
+

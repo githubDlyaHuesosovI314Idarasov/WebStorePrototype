@@ -6,8 +6,8 @@ namespace WebStorePrototype.Server.Consumers
 {
     public class DeliveryNotifyConsumer : IConsumer<DeliveryNotify>
     {
-        private readonly ILogger _logger;
-        public DeliveryNotifyConsumer(ILogger logger) 
+        private readonly ILogger<DeliveryNotifyConsumer> _logger;
+        public DeliveryNotifyConsumer(ILogger<DeliveryNotifyConsumer> logger) 
         {
             _logger = logger;
         }

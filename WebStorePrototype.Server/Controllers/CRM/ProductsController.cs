@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using WebStorePrototype.Server.Models.CRM_API.Data;
 using WebStorePrototype.Server.Models.CRM_API.Data.Attributes;
 using WebStorePrototype.Server.Models.CRM_API.QueryParams;
-using WebStorePrototype.Server.Services.CRM;
+using WebStorePrototype.Server.Services.API.CRM;
 
 namespace WebStorePrototype.Server.Controllers.CRM
 {

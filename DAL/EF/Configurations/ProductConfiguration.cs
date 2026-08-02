@@ -20,6 +20,7 @@ namespace DAL.EF.Configurations
             builder.HasMany(x => x.FavoriteProducts).WithOne(x => x.Product).HasForeignKey(x => x.ProductId);
             builder.HasMany(x => x.CartProducts).WithOne(x => x.Product).HasForeignKey(x => x.ProductId);
             builder.HasMany(x => x.ComparedProducts).WithOne(x => x.Product).HasForeignKey(x => x.ProductId);
+            builder.HasMany(x => x.Orders).WithMany(x => x.Products).UsingEntity(j => j.ToTable("OrderProducts"));
 
 
 

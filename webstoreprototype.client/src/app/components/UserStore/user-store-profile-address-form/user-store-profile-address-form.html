@@ -1,0 +1,15 @@
+<form method="post">
+    <div class="container">
+        <div class="row g-4 mb-3">
+            <div class="col-fluid col-md-3">
+                <app-settlement-select-form-component [control]="addressForm.controls.city"> </app-settlement-select-form-component>
+            </div>
+            <div class="col-fluid col-md-3">
+                <app-street-select-form-component [control]="addressForm.controls.street" [selectedCity]="getSelectedCity()"> </app-street-select-form-component>
+            </div>
+            <div class="col-fluid col-md-3">
+                <app-house-number-select-form-component [control]="addressForm.controls.houseNumber"></app-house-number-select-form-component>
+            </div>
+        </div>
+    </div>
+</form>

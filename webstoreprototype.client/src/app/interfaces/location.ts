@@ -1,8 +1,8 @@
 import { Entity } from "./entity";
-import { FullAddress } from "./full-address";
+import { FullAddress } from "./address-ifn";
 import { Stock } from "./stock";
 
 export interface Location extends Entity {
-    adress: FullAddress;
+    address: FullAddress;
     stocks: Stock[];
 }

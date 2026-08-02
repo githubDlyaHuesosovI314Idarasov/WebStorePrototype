@@ -1,12 +1,5 @@
 ﻿using DAL.EF;
 using Microsoft.EntityFrameworkCore;
-using Polly;
-using StackExchange.Redis;
-using Microsoft.Extensions.Http.Resilience;
-using WebStorePrototype.Server.Services;
-using System.Net;
-using Polly.Retry;
-using Polly.CircuitBreaker;
 using Microsoft.Extensions.Caching.Hybrid;
 
 namespace WebStorePrototype.Server.Extensions

@@ -26,6 +26,9 @@ namespace DAL.EF.Extensions
             modelBuilder.ApplyConfiguration(new ProductAttributeConfiguration());
             modelBuilder.ApplyConfiguration(new ProductAttributeGroupConfiguration());
             modelBuilder.ApplyConfiguration(new ViewedProductConfiguration());
+            modelBuilder.ApplyConfiguration(new UserStoreConfiguration());
+            modelBuilder.ApplyConfiguration(new UserStoreNotificationsConfiguration());
+            modelBuilder.ApplyConfiguration(new PaymentMehtodConfiguration());
         }
     }
 }

@@ -1,0 +1,38 @@
+<div class="container-fluid py-4">
+    
+    <div class="d-flex flex-row justify-content-center mb-2">
+        <div class="flex-column w-50">
+            <label class="form-label" for="formInput1">Name</label>
+            <input class="form-control" id="formInput1" required/>
+        </div>
+    </div>
+
+    <div class="d-flex flex-row justify-content-center mb-2">
+        <div class="flex-column w-50">
+            <label class="form-label" for="formInput2">Second Name</label>
+            <input class="form-control" id="formInput2" required/>
+        </div>
+    </div>
+    <div class="d-flex flex-row justify-content-center mb-2">
+        <div class="flex-column w-50">
+            <label class="form-label" for="formInput3">Third Name</label>
+            <input class="form-control" id="formInput3" required/>
+        </div>
+    </div>
+    <div class="d-flex flex-row mb-2 justify-content-center">
+        <div class="flex-row">
+            <label class="form-label">PhoneNumber</label>
+        </div>
+    </div>
+    <div class="d-flex flex-row mb-2 justify-content-center">
+        <div class="flex-row">
+            <intl-tel-input initialCountry="ua" [loadUtils]="loadUtils" />
+        </div>
+    </div>
+    <div class="d-flex flex-row justify-content-center mb-2">
+        <div class="flex-column w-50">
+            <label class="form-label" for="formEmail">Email</label>
+            <input type="email" class="form-control" id="formEmail"/>
+        </div>
+    </div>
+</div>

@@ -7,8 +7,8 @@ namespace WebStorePrototype.Server.Services.Handlers
 {
     public class ExceptionHandler : DelegatingHandler
     {
-        private readonly ILogger _logger;
-        public ExceptionHandler(ILogger logger) 
+        private readonly ILogger<ExceptionHandler> _logger;
+        public ExceptionHandler(ILogger<ExceptionHandler> logger) 
         {
             _logger = logger;
         }
@@ -20,7 +20,7 @@ namespace WebStorePrototype.Server.Services.Handlers
             }
             catch (ApiException ex)
             {
-                _logger.LogError(ex.Message);
+                _logger.LogError($"Message: {ex.Message} \n LiqPay API request failed with status {ex.StatusCode}");
                 return new HttpResponseMessage(ex.StatusCode);
             }
         }

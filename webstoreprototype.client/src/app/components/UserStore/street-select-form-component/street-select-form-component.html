@@ -1,0 +1,13 @@
+<div class="container">
+    <form method="get">
+        <mat-label for="formControl5" class="form-label">
+            Street
+        </mat-label>
+        <input class="form-control" type="text" id="formControl5" [formControl]="control()" [matAutocomplete]="auto"/>
+        <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayStreet">
+            @for(street of filteredStreets | async; track street){
+                <mat-option [value]="street">{{street.name}}</mat-option>
+            }
+        </mat-autocomplete>
+    </form>
+</div>

@@ -10,8 +10,8 @@ namespace WebStorePrototype.Server.Consumers
 {
     public class OrderCreatedConsumer : IConsumer<OrderCreated>
     {
-        private readonly ILogger _logger;
-        public OrderCreatedConsumer(ILogger logger)
+        private readonly ILogger<OrderCreatedConsumer> _logger;
+        public OrderCreatedConsumer(ILogger<OrderCreatedConsumer> logger)
         {
             _logger = logger;
         }

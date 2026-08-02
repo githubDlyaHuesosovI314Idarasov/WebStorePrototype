@@ -1,0 +1,9 @@
+<div class="container">
+    <mat-form-field appearance="outline">
+    <mat-label for="formControl6" class="form-label">House number </mat-label>
+    <input class="form-control" matInput [formControl]="control()" id="formControl6" placeholder="Ex 12A" />
+        @if (control().hasError('pattern') && control().touched) {
+            <mat-error>Invalid houseNumber format</mat-error>
+        }
+    </mat-form-field>
+</div>

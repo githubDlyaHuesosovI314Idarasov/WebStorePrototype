@@ -1,0 +1,41 @@
+<div class="container">
+    <div class="row">
+        <div class="col-12 col-md-4">
+            <img class="rounded-circle" src="{{userStore.thumbnailUrl.toString()}}"/>
+        </div>
+        <div class="col-12 col-md-8 justify-content-start">
+            <div class="row justify-content-between">
+                <div class="col fw-bold">
+                    {{userStore.name}}
+                </div>
+                <div class="col">
+                    <div class="row">
+                        <div class="col fw-bold"> ffaf
+                            Reviews: {{userStore.review.length}}
+                        </div>
+                        <div class="col">
+                            Rating: {{userStore.rating}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                Delivered orders: {{getDeliveredOrdersCount()}}
+            </div>
+            <div class="row">
+            Addresses:
+                @for (location of visibleLocations(); track location.id) {
+                    <span>{{ location.address }}</span>
+                    @if(!$last){
+                        <span>, </span>
+                    }
+
+                }
+                @if (extraCount() > 0) {
+                    <span class="text-muted">+{{ extraCount() }} more</span>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

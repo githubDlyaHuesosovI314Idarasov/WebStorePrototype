@@ -5,7 +5,7 @@ using Refit;
 using WebStorePrototype.Server.Models.API.QueryParams;
 using WebStorePrototype.Server.Models.CRM_API.Data;
 using WebStorePrototype.Server.Models.DTO_s.CRM;
-using WebStorePrototype.Server.Services.CRM;
+using WebStorePrototype.Server.Services.API.CRM;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace WebStorePrototype.Server.Controllers.CRM

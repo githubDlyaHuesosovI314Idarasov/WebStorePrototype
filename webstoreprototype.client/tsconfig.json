@@ -6,6 +6,8 @@
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
@@ -29,6 +31,18 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/keycloak-theme/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/keycloak-theme/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/keycloak-theme/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/keycloak-theme/tsconfig.spec.json"
     }
   ]
 }

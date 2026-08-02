@@ -27,45 +27,42 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<Order?>> Get(Guid id)
+        public async Task<Order?> Get(Guid id)
         {
             var order = await _mediator.Send(new GetByIdQuery<Order>(id));
-            return Ok(order);
+            return order;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Order>>> GetAll()
+        public async Task<IEnumerable<Order>> GetAll()
         {
             var orders = await _mediator.Send(new GetAllQuery<Order>());
-            return Ok(orders);
+            return orders;
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Order order)
+        public async Task Create(Order order)
         {
             await _mediator.Send(new CreateCommand<Order>(order));
-            return Created();
         }
 
         [HttpPut]
-        public async Task<IActionResult> Update(Order order)
+        public async Task Update(Order order)
         {
             await _mediator.Send(new UpdateCommand<Order>(order));
-            return Ok(order);
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task Delete(Guid id)
         {
             await _mediator.Send(new DeleteCommand<Order>(id));
-            return NoContent();
         }
 
         [HttpGet("batch")]
-        public async Task<ActionResult<IEnumerable<Order>>> Batch(List<Guid> ids)
+        public async Task<IEnumerable<Order>> Batch(List<Guid> ids)
         {
             var orders = await _mediator.Send(new GetBatchQuery<Order>(ids));
-            return Ok(orders);
+            return orders;
         }
 
         [HttpPost("publish")]

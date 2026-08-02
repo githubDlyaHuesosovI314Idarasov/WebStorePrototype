@@ -11,7 +11,14 @@ namespace DAL.EF.Configurations
     {
         public void Configure(EntityTypeBuilder<Order> builder)
         {
-            
+            builder.HasOne(o => o.UserStore)
+                   .WithMany(us => us.Orders)
+                   .HasForeignKey(o => o.UserStoreId)
+                   .OnDelete(DeleteBehavior.Cascade);
+            builder.HasMany(x => x.Products)
+                   .WithMany(p => p.Orders)
+                   .UsingEntity(j => j.ToTable("OrderProducts"));
+
         }
     }
 }

@@ -1,19 +1,20 @@
-using Serilog;
-using Microsoft.EntityFrameworkCore;
-using StackExchange.Redis;
-using WebStorePrototype.Server.Extensions;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Keycloak.AuthServices.Authorization;
-using WebStorePrototype.Server.Models;
 using FluentValidation;
-using Serilog.Events;
-using MediatR;
-using WebStorePrototype.Server.Features.Behaviors;
-using Microsoft.Extensions.Caching.Hybrid;
-using WebStorePrototype.Server.Models.Mapping;
+using Keycloak.AuthServices.Authorization;
 using MassTransit;
+using MediatR;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.IdentityModel.Tokens;
 using Redis.OM;
+using Serilog;
+using Serilog.Events;
+using StackExchange.Redis;
+using System.Text.Json;
+using WebStorePrototype.Server.Extensions;
+using WebStorePrototype.Server.Features.Behaviors;
+using WebStorePrototype.Server.Models;
+using WebStorePrototype.Server.Models.Mapping;
 using WebStorePrototype.Server.Models.Settings;
 
 
@@ -73,9 +74,12 @@ try
         options.HttpOnly = false;
         options.Secure = true;
     });
-    builder.Services.AddKeycloakService(builder.Configuration);
-    builder.Services.AddRedisService(builder.Configuration);
+    builder.Services.AddServiceHandlers();
+    builder.Services.AddKeycloakService();
+    builder.Services.AddGeocodingAPIServices(builder.Configuration);
+    builder.Services.AddRedisService(builder.Configuration);   
     builder.Services.AddCRMServices(builder.Configuration);
+    builder.Services.AddLiqPayApiServices(builder.Configuration);
     builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
     builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
 
@@ -95,6 +99,7 @@ try
             cfg.ConfigureEndpoints(context);
         });
     });
+
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options =>
         {
@@ -115,7 +120,10 @@ try
     {
         options.AddPolicy("AdminOnly", policy => policy.RequireRealmRoles("admin"));
     });
-    builder.Services.AddControllers();
+    builder.Services.AddControllers().AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    });
     builder.Services.AddSignalR();
 
 

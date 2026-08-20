@@ -118,6 +118,7 @@
           "builder": "@storybook/angular-vite:start-storybook",
           "options": {
             "configDir": ".storybook",
+            "styles": ["src/styles.sass"],
             "browserTarget": "webstoreprototype.client:build",
             "port": 6006
           }
@@ -126,6 +127,7 @@
           "builder": "@storybook/angular-vite:build-storybook",
           "options": {
             "configDir": ".storybook",
+            "styles": ["src/styles.sass"],
             "browserTarget": "webstoreprototype.client:build",
             "outputDir": "dist/storybook/webstoreprototype.client"
           }
@@ -210,22 +212,6 @@
               "projects/keycloak-theme/**/*.html"
             ],
             "eslintConfig": "projects/keycloak-theme/eslint.config.js"
-          }
-        },
-        "storybook": {
-          "builder": "@storybook/angular-vite:start-storybook",
-          "options": {
-            "configDir": "projects/keycloak-theme/.storybook",
-            "browserTarget": "keycloak-theme:build",
-            "port": 6006
-          }
-        },
-        "build-storybook": {
-          "builder": "@storybook/angular-vite:build-storybook",
-          "options": {
-            "configDir": "projects/keycloak-theme/.storybook",
-            "browserTarget": "keycloak-theme:build",
-            "outputDir": "dist/storybook/keycloak-theme"
           }
         }
       }

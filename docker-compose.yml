@@ -65,7 +65,9 @@ services:
 
   keycloak:
     container_name: webstoreprototype.keycloak
-    image: quay.io/keycloak/keycloak:latest
+    build:
+      context: .
+      dockerfile: keycloak/Dockerfile
     command: start
     environment:
       KC_HOSTNAME: localhost

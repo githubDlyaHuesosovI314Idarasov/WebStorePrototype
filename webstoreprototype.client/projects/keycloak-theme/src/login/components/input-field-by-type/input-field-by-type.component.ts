@@ -11,16 +11,17 @@ import { type FormAction, type FormFieldError } from '@keycloakify/angular/login
 import { LOGIN_CLASSES } from '@keycloakify/angular/login/tokens/classes';
 import type { Attribute } from 'keycloakify/login/KcContext';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
+import { PhoneInput } from '../phone-input/phone-input';
 
 @Component({
-    styles: [
+    styles: [       
         `
             :host {
                 display: contents;
             }
         `
     ],
-    imports: [ToArrayPipe, TextareaTagComponent, SelectTagComponent, InputTagSelectsComponent, InputTagComponent, PasswordWrapperComponent],
+    imports: [ToArrayPipe, TextareaTagComponent, SelectTagComponent, InputTagSelectsComponent, InputTagComponent, PasswordWrapperComponent, PhoneInput],
     selector: 'kc-input-field-by-type',
     templateUrl: 'input-field-by-type.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,15 @@
+.kcInputGroup
+  kc-input-field-by-type,
+  kc-password-wrapper,
+  kc-input-tag
+    flex: 1 1 auto
+    min-width: 0     // критично для flex, иначе инпут не сжимается и вылезает за контейнер
+
+    .form-control
+      width: 100%
+      border-top-right-radius: 0 !important
+      border-bottom-right-radius: 0 !important
+
+  button
+    border-top-left-radius: 0 !important
+    border-bottom-left-radius: 0 !important

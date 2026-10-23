@@ -50,7 +50,7 @@ export class RegisterComponent extends ComponentReference implements OnInit, OnD
     documentTitle: string | undefined;
     bodyClassName: string | undefined;
 
-    displayRequiredFields = false;
+    displayRequiredFields = false; // false
     displayInfo = false;
     displayMessage = !this.kcContext?.messagesPerField?.existsError('global');
 

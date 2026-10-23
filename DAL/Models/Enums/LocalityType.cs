@@ -7,8 +7,9 @@ namespace DAL.Models.Enums
     public enum LocalityType  
     {
         City,
-        Region,
-        Street,
+        Town,
+        Village,
+        Settlements,
 
     }
 }

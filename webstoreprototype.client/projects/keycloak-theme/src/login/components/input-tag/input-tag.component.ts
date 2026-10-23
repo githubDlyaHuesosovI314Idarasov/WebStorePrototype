@@ -16,13 +16,7 @@ import type { Attribute } from 'keycloakify/login/KcContext';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 
 @Component({
-    styles: [
-        `
-            :host {
-                display: contents;
-            }
-        `
-    ],
+    styles: 'input-tag-component.sass',
     imports: [
         InputTypePipe,
         KcClassDirective,

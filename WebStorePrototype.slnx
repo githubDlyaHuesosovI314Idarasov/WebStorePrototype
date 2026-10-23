@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/Элементы решения/">
-    <File Path="keycloak-2fa-sms-authenticator-main/target/dasniko.keycloak-2fa-sms-authenticator.jar" />
     <File Path="keycloak/Dockerfile" />
   </Folder>
   <Project Path="Contracts/Contracts.csproj" Id="e2a2aa17-ecdf-4684-9e08-6e419596c53b" />

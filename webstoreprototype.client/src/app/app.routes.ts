@@ -42,31 +42,36 @@ const routes: Routes = [
   {
     path: 'profile',
     component: ProfileComponent,
-    // canActivate: [canActivateAuthRole],
+    canActivate: [canActivateAuthRole],
     title: 'Your profile',
     children: [
       {
         path: '',
         redirectTo: 'edit',
+        canActivate: [canActivateAuthRole],
         pathMatch: 'full'
       },
       {
         path: 'edit',
+        canActivate: [canActivateAuthRole],
         component: EditProfilePageComponent,
         title: 'Edit Profile',
       },
       {
         path: 'orders',
+        canActivate: [canActivateAuthRole],
         component: ProfileOrdersPageLayoutComponent,
         title: 'My Orders',
       },
       {
         path: 'favorites',
+        canActivate: [canActivateAuthRole],
         component: ProfileFavoritesPageComponent,
         title: 'My favorites',
       },
       {
         path: 'reviews',
+        canActivate: [canActivateAuthRole],
         component: ProfileReviewsPageComponent,
         title: 'Reviews',
       },

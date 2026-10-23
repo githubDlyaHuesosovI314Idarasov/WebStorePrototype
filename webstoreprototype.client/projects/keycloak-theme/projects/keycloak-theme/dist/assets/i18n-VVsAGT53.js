@@ -1,0 +1,1 @@
+import{t as e}from"./noJsx-CNCyMcND.js";var{getI18n:t,ofTypeI18n:n}=e.withThemeName().build();export{t as getI18n};

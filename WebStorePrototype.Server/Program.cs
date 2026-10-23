@@ -13,7 +13,7 @@ using StackExchange.Redis;
 using System.Text.Json;
 using WebStorePrototype.Server.Extensions;
 using WebStorePrototype.Server.Features.Behaviors;
-using WebStorePrototype.Server.Models;
+using WebStorePrototype.Server.Models.Keycloak;
 using WebStorePrototype.Server.Models.Mapping;
 using WebStorePrototype.Server.Models.Settings;
 
@@ -65,7 +65,6 @@ try
         EndPoints = { builder.Configuration.GetSection("Redis:Endpoint").Value! },
         Password = builder.Configuration.GetSection("Redis:Password").Value
     });
-    builder.Services.Configure<KeycloakConfiguration>(builder.Configuration.GetSection("Keycloak"));
     builder.Services.Configure<RabbitMQSettings>(builder.Configuration.GetSection("RabbitMQ"));
     builder.Services.Configure<CookieOptions>(options =>
     {
@@ -76,6 +75,7 @@ try
     });
     builder.Services.AddServiceHandlers();
     builder.Services.AddKeycloakService();
+    builder.Services.AddKeycloakAPIServices(builder.Configuration);
     builder.Services.AddGeocodingAPIServices(builder.Configuration);
     builder.Services.AddRedisService(builder.Configuration);   
     builder.Services.AddCRMServices(builder.Configuration);
@@ -91,30 +91,16 @@ try
 
         config.UsingRabbitMq((context, cfg) =>
         {
-            cfg.Host(rabbitMqSettings.Host, h =>
+            cfg.Host(rabbitMqSettings.Host, rabbitMqSettings.Port, rabbitMqSettings.VirtualHost, h =>
             {
                 h.Username(rabbitMqSettings.UserName);
                 h.Password(rabbitMqSettings.Password);
+                h.ConnectionName(rabbitMqSettings.Host);
             });
             cfg.ConfigureEndpoints(context);
         });
     });
 
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
-        {
-            options.Authority = "http://localhost:8080/realms/WebStoreServerRealm";
-            options.Audience = "web-api";
-            options.RequireHttpsMetadata = false;       
-            options.TokenValidationParameters = new TokenValidationParameters 
-            {
-                ValidateIssuer = true,
-                ValidIssuer = "http://localhost:8080/realms/WebStoreServerRealm",
-                ValidateAudience = true,
-                ValidAudience = "web-api",
-                ValidateLifetime = true,
-            };
-        });
 
     builder.Services.AddAuthorization(options =>
     {

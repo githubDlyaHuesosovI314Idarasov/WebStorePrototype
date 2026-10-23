@@ -6,7 +6,7 @@ namespace WebStorePrototype.Server.Models.Settings
     {
         public String Host { get; set; } = null!;
         public String VirtualHost { get; set; } = null!;
-        public Int32 Port { get; set; } 
+        public UInt16 Port { get; set; } 
         public String UserName { get; set; } = null!;
         public String Password { get; set; } = null!;
 

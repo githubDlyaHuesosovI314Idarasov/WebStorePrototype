@@ -18,7 +18,7 @@ namespace WebStorePrototype.Server.Controllers.CRM
             _service = RestService.For<IDeliveriesAPIService>(settings.Entrypoint);
         }
 
-        public async Task<IActionResult> GetDeliveriesAsync([Query] GetDeliveriesQueryParams queryParams)
+        public async Task<IActionResult> GetDeliveriesAsync([FromQuery] GetDeliveriesQueryParams queryParams)
         {
             var response = await _service.GetDeliveriesAsync(queryParams);
             return Ok(response);

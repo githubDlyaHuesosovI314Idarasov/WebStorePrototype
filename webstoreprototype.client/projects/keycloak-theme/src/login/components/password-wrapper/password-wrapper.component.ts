@@ -6,18 +6,15 @@ import { LOGIN_CLASSES } from '@keycloakify/angular/login/tokens/classes';
 import { LOGIN_I18N } from '@keycloakify/angular/login/tokens/i18n';
 import type { ClassKey } from 'keycloakify/login/lib/kcClsx';
 import type { I18n } from '../../i18n';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import './password-wrapper-component.sass';
 
 @Component({
     selector: 'kc-password-wrapper',
-    styles: [
-        `
-            :host {
-                display: contents;
-            }
-        `
-    ],
+    styles: 'password-wrapper-component.sass',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [KcClassDirective],
+    imports: [KcClassDirective, FontAwesomeModule],
     templateUrl: 'password-wrapper.component.html',
     providers: [
         {
@@ -27,6 +24,10 @@ import type { I18n } from '../../i18n';
     ]
 })
 export class PasswordWrapperComponent extends ComponentReference {
+
+    faEye = faEye;
+    faEyeSlash = faEyeSlash;
+
     i18n = inject<I18n>(LOGIN_I18N);
     private renderer = inject(Renderer2);
     passwordInputId = input.required<string>();

@@ -4,6 +4,7 @@ import docJson from '../documentation.json';
 import '../node_modules/bootstrap/scss/bootstrap.scss';
 import '../src/styles.sass';
 import "../projects/keycloak-theme/src/login/template/template.sass";
+import "../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js";
 setCompodocJson(docJson);
 
 const preview: Preview = {

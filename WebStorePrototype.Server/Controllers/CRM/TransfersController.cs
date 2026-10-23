@@ -16,8 +16,9 @@ namespace WebStorePrototype.Server.Controllers.CRM
         {
             _transfersService = RestService.For<ITransfersAPIService>(settings.Entrypoint);
         }
-
-        public async Task<IActionResult> PostTransfers([Body] TransferAttributes transferAttributes)
+        
+        [HttpPost]
+        public async Task<IActionResult> PostTransfers([FromBody] TransferAttributes transferAttributes)
         {
             var result = await _transfersService.PostTransfers(transferAttributes);
             return Ok(result);

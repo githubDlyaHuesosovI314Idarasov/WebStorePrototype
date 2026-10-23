@@ -31,13 +31,19 @@ import { KC_LOGIN_CONTEXT } from '@keycloakify/angular/login/tokens/kc-context';
 import { type ClassKey, getKcClsx } from 'keycloakify/login/lib/kcClsx';
 import type { Observable } from 'rxjs';
 import logoPng from '../../../../../src/assets/icon.svg';
+import './template.sass';
+import { NavbarComponent } from "../components/navbar-component/navbar-component";
+import { LanguageSelectCard } from '../components/language-select-card/language-select-card';
+import { faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
     selector: 'kc-root',
     templateUrl: 'template.component.html',
     standalone: true,
+    styleUrl: 'template.sass',
     encapsulation: ViewEncapsulation.None,
-    imports: [AsyncPipe, KcSanitizePipe, NgTemplateOutlet, KcClassDirective],
+    imports: [AsyncPipe, KcSanitizePipe, NgTemplateOutlet, KcClassDirective, NavbarComponent, LanguageSelectCard, FaIconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
@@ -47,6 +53,7 @@ import logoPng from '../../../../../src/assets/icon.svg';
     ]
 })
 export class TemplateComponent extends ComponentReference {
+    faInfoCircle = faInfoCircle;
     logoPng = logoPng;
     i18n = inject<I18n>(LOGIN_I18N);
     renderer = inject(Renderer2);
@@ -61,7 +68,7 @@ export class TemplateComponent extends ComponentReference {
 
     displayInfo = false;
     displayMessage = true;
-    displayRequiredFields = false;
+    displayRequiredFields = true; // false
     documentTitle: string | undefined;
     bodyClassName: string | undefined;
 
@@ -73,6 +80,7 @@ export class TemplateComponent extends ComponentReference {
     userProfileFormFields = input<Type<unknown>>();
     headerNode: Signal<TemplateRef<HTMLElement>> | undefined;
     infoNode: Signal<TemplateRef<HTMLElement>> | undefined;
+    contentNode: Signal<TemplateRef<HTMLElement>> | undefined;
     socialProvidersNode: Signal<TemplateRef<HTMLElement>> | undefined;
 
     constructor() {
@@ -138,6 +146,12 @@ export class TemplateComponent extends ComponentReference {
             this.headerNode = computed(() => {
                 const headerNode = (compRef.headerNode as Signal<TemplateRef<HTMLElement>>)();
                 return headerNode;
+            });
+        }
+        if ('contentNode' in compRef && compRef.contentNode) {
+            this.contentNode = computed(() => {
+                const contentNode = (compRef.contentNode as Signal<TemplateRef<HTMLElement>>)();
+                return contentNode;
             });
         }
         if ('infoNode' in compRef && compRef.infoNode) {

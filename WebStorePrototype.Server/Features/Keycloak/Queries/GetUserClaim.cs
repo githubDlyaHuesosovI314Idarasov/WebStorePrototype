@@ -6,7 +6,7 @@ namespace WebStorePrototype.Server.Features.Keycloak.Queries
 {
     public record GetUserClaims() : IRequest<IEnumerable<Claim>>;
 
-    public class GetUserClaimHandler : IRequestHandler<GetUserClaims, IEnumerable<Claim>>
+    public class GetUserClaimHandler
     {
         private HttpContext _httpContext;
         public GetUserClaimHandler(HttpContext httpContext) 
@@ -14,10 +14,6 @@ namespace WebStorePrototype.Server.Features.Keycloak.Queries
             _httpContext = httpContext;
         }
 
-        public Task<IEnumerable<Claim>> Handle(GetUserClaims request, CancellationToken cancellationToken)
-        {
 
-            return _httpContext.User.Claims;
-        }
     } 
 }

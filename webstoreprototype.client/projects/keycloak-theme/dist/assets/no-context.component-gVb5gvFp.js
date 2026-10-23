@@ -1,0 +1,1 @@
+import{Jt as e,ct as t,lt as n,nt as r}from"./_debug_node-chunk-B38eofjK.js";var i=class i{static ɵfac=function(e){return new(e||i)};static ɵcmp=r({type:i,selectors:[[`kc-root`]],decls:2,vars:0,template:function(r,i){r&1&&(n(0,`h1`),e(1,`No Keycloak Context`),t())},encapsulation:2})};export{i as NoContextComponent};

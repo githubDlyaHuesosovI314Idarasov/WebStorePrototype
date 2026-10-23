@@ -21,8 +21,8 @@ export class UserStoreProfileViewComponent {
 
   getUkranianAddress(location: Location){
 
-    let localityCategory = LOCALITY_PREFIX[location.address.localityCategory] ?? '';
-    return `вул. ${location.address.street}, ${location.address.houseNumber}, ${localityCategory} ${location.address.city}, ${location.address.region} обл.`;
+    let localityCategory = LOCALITY_PREFIX[location.address.localityType] ?? '';
+    return `${location.address.street}, ${location.address.houseNumber}, ${localityCategory} ${location.address.city}, ${location.address.city.state}`;
   }
 
 

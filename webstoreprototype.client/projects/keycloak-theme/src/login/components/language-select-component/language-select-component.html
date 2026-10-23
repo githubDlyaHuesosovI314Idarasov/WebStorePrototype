@@ -1,0 +1,9 @@
+
+@if (i18n.enabledLanguages.length > 1) {
+    <label class="form-label d-block  d-lg-block">Select language: </label>
+    <select class="form-select" [value]="i18n.currentLanguage" (change)="onLanguageChange($event)">
+    @for (entry of i18n.enabledLanguages; track entry; let idx = $index){
+        <option [value]="entry.languageTag">{{entry.label}}</option>
+    }
+    </select>
+}

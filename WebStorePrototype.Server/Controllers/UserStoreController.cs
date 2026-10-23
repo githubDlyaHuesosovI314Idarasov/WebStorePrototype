@@ -16,11 +16,7 @@ namespace WebStorePrototype.Server.Controllers
             _mediator = mediator;
         }
 
-        [Authorize]
-        public Task<UserStore> GetUserStore()
-        {
-            
-        }
+
 
     }
 }

@@ -1,8 +1,9 @@
 export interface StreetInfo {
     name: string;
     state: string;
-    city: string;
-    suburb: string;
+    district: string;
+    country: string;
     postalCode: string;
+    placeId: string;
 
 }

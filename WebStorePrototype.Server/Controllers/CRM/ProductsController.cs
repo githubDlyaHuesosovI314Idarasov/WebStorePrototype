@@ -21,56 +21,56 @@ namespace WebStorePrototype.Server.Controllers.CRM
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetProducts([Query] GetProductsQueryParams queryParams) {
+        public async Task<IActionResult> GetProducts([FromQuery] GetProductsQueryParams queryParams) {
             
             var result = await _productService.GetProducts(queryParams);
             return Ok(result);
         }
 
         [HttpPost]
-        public async Task<IActionResult> PostProduct([Query] PostProductQueryParams queryParams, [Body] ProductAttributes body)
+        public async Task<IActionResult> PostProduct([FromQuery] PostProductQueryParams queryParams, [FromBody] ProductAttributes body)
         {
             var result = await _productService.PostProduct(queryParams, body);
             return Ok(result);
         }
 
         [HttpGet("{id}")]
-        public async Task<Product> GetProduct(Int64 id)
+        public async Task<Product> GetProduct([FromRoute(Name = "id")] Int64 id)
         {
             Product product  = await _productService.GetProduct(id);
             return product;
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> PatchProduct(Int64 id, [Body] ProductAttributes body)
+        public async Task<IActionResult> PatchProduct([FromRoute(Name = "id")] Int64 id, [FromBody] ProductAttributes body)
         {
             var result = await _productService.PatchProduct(id, body);
             return Ok(result);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteProduct(Int64 id)
+        public async Task<IActionResult> DeleteProduct([FromRoute(Name = "id")] Int64 id)
         {
             var result = await _productService.DeleteProduct(id);
             return Ok(result);
         }
 
         [HttpGet("sku/{product_sku}")]
-        public async Task<Product> GetProductBySKU([AliasAs("product_sku")] String ProductSKU)
+        public async Task<Product> GetProductBySKU([FromRoute(Name = "product_sku")] String ProductSKU)
         {
             Product product = await _productService.GetProductBySKU(ProductSKU);
             return product;
         }
 
         [HttpPatch("sku/{product_sku}")]
-        public async Task<IActionResult> PatchProductBySKU([AliasAs("product_sku")] String ProductSKU, [Body] ProductAttributes body)
+        public async Task<IActionResult> PatchProductBySKU([FromRoute(Name = "product_sku")] String ProductSKU, [FromBody] ProductAttributes body)
         {
             var result = await _productService.PatchProductBySKU(ProductSKU, body);
             return Ok(result);
         }
 
         [HttpDelete("sku/{product_sku}")]
-        public async Task<IActionResult> DeleteProductBySKU([AliasAs("product_sku")] String ProductSKU)
+        public async Task<IActionResult> DeleteProductBySKU([FromRoute(Name = "product_sku")] String ProductSKU)
         {
             var result = await _productService.DeleteProductBySKU(ProductSKU);
             return Ok(result);
@@ -82,8 +82,9 @@ namespace WebStorePrototype.Server.Controllers.CRM
             var result = await _productService.GetProductCategories();
             return Ok(result);
         }
-
-        public async Task<IActionResult> PostProductCategory([Query] PostProductCategoriesQueryParams queryParams, [Body] ProductCategoryAttributes body)
+        
+        [HttpPost("categories")]
+        public async Task<IActionResult> PostProductCategory([FromQuery] PostProductCategoriesQueryParams queryParams, [FromBody] ProductCategoryAttributes body)
         {
             var result = await _productService.PostProductCategory(queryParams, body);
             return Ok(result);

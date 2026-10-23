@@ -8,17 +8,14 @@ namespace WebStorePrototype.Server.Features.UserStoreController.Queries
 {
     public record GetUserStoreQuery() : IRequest<UserStore>;
 
-    public class GetUserStoreQuery : IRequestHandler<GetUserStoreQuery, UserStore>
+    public class GetUserStoreQueryHandler  //: IRequestHandler<GetUserStoreQuery, UserStore>
     {
         private Repo<UserStore> _repo;
-        public GetUserStoreQuery(WebStoreDBContext dbContext, HybridCache cache) 
+        public GetUserStoreQueryHandler(WebStoreDBContext dbContext, HybridCache cache) 
         {
             _repo = new Repo<UserStore>(dbContext, cache);
         }
+        
 
-        public Task<UserStore> Handle(GetUserStoreQuery request, CancellationToken cancellationToken)
-        {
-            return _repo.GetAsync(request, cancellationToken);
-        }
     }
 }

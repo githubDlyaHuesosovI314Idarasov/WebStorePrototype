@@ -15,6 +15,26 @@ type Story = StoryObj<KcPageStory>;
 
 export const Default: Story = {};
 
+export const English: Story = {
+    globals:{
+        kcContext: {
+            locale: {
+                currentLanguageTag: "en"
+            }
+        }
+    }
+};
+
+export const Ukranian: Story = {
+    globals:{
+        kcContext: {
+            locale: {
+                currentLanguageTag: "uk"
+            }
+        }
+    }
+};
+
 export const WithInvalidCredential: Story = {
     globals: {
         kcContext: {

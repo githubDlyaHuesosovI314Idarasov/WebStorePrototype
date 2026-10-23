@@ -20,42 +20,42 @@ namespace WebStorePrototype.Server.Controllers.CRM
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTasks([Query] GetTasksQueryParams queryParams)
+        public async Task<IActionResult> GetTasks([FromQuery] GetTasksQueryParams queryParams)
         {
             var result = await _tasksService.GetTasks(queryParams);
             return Ok(result);
         }
 
         [HttpPost]
-        public async Task<IActionResult> PostTasks([Query] PostTasksQueryParams queryParams)
+        public async Task<IActionResult> PostTasks([FromQuery] PostTasksQueryParams queryParams)
         {
             var result = await _tasksService.PostTasks(queryParams);
             return Ok(result);
         }
 
         [HttpGet("{id}")]
-        public async Task<TaskModel> GetTask(Int64 id)
+        public async Task<TaskModel> GetTask([FromRoute(Name = "id")] Int64 id)
         {
             TaskModel taskModel = await _tasksService.GetTask(id);
             return taskModel;
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> PatchTask(Int64 id, [Body] PatchTaskRequestBody body)
+        public async Task<IActionResult> PatchTask([FromRoute(Name = "id")] Int64 id, [FromBody] PatchTaskRequestBody body)
         {
             var result = await _tasksService.PatchTask(id, body);
             return Ok(result);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTask(Int64 id)
+        public async Task<IActionResult> DeleteTask([FromRoute(Name = "id")] Int64 id)
         {
             var result = await _tasksService.DeleteTask(id);
             return Ok(result);
         }
 
         [HttpPost("{task_Id}/comments")]
-        public async Task<IActionResult> PostComment([AliasAs("task_id")] Int64 id, [Body] PostTaskCommentRequestBody body)
+        public async Task<IActionResult> PostComment([FromRoute(Name = "task_id")] Int64 id, [FromBody] PostTaskCommentRequestBody body)
         {
             var result = await _tasksService.PostComment(id, body);
             return Ok(result);

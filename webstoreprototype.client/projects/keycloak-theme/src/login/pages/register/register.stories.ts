@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { type Attribute } from 'keycloakify/login';
 import { decorators, KcPageStory } from '../../KcPageStory';
+import { KcPage } from '@keycloakify/angular/login';
+import messages from 'keycloakify/login/i18n/messages_defaultSet/en';
 
 const meta: Meta<KcPageStory> = {
     title: 'login/register.ftl',
@@ -16,6 +18,27 @@ export default meta;
 type Story = StoryObj<KcPageStory>;
 
 export const Default: Story = {};
+
+export const English: Story = {
+    globals:{
+        kcContext: {
+            locale: {
+                currentLanguageTag: "en"
+            }
+        }
+    }
+};
+
+export const Ukranian: Story = {
+    globals:{
+        kcContext: {
+            locale: {
+                currentLanguageTag: "uk"
+            }
+        }
+    }
+};
+
 
 export const WithEmailAlreadyExists: Story = {
     globals: {
@@ -44,6 +67,34 @@ export const WithRestrictedToMITStudents: Story = {
         }
     }
 };
+
+export const WithPhoneNumber: Story = {
+    globals: {
+        kcContext: {
+            profile : {
+                attributesByName: {
+                    phoneNumber: {
+                        name: 'phoneNumber',
+                        displayName: '${profile.attributes.phoneNumber}',
+                        validators: {},
+                        annotations: {
+                            inputType: 'html5-tel',
+                            inputOptionLabelsI18nPrefix: 
+                                'profile.attributes.phoneNumber.options'
+                        },
+                        required: true,
+                        readOnly: false,
+                        value: '',
+                    } satisfies Attribute
+                },
+                'x-keycloakify': {
+                    'profile.attributes.phoneNumber': 'Phone number'
+                }
+            }
+        }
+    }
+}
+
 
 export const WithFavoritePet: Story = {
     globals: {

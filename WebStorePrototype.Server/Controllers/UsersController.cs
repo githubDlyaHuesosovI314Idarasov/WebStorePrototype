@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using WebStorePrototype.Server.Services;
+using WebStorePrototype.Server.Services.Keycloak;
 
 namespace WebStorePrototype.Server.Controllers
 {

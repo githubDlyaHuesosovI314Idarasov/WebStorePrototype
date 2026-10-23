@@ -1,0 +1,25 @@
+import{Dt as e,Gt as t,Ht as n,Jt as r,K as i,Kt as a,Mt as o,Ot as s,Pt as c,Q as l,Vt as u,W as d,Wt as f,X as p,Zt as m,dt as h,et as g,fn as _,gn as v,gt as y,ht as b,q as x,tt as S,xt as C}from"./_debug_node-chunk-gxBIb-3J.js";import{s as w}from"./index-US-2WJuX.js";import{a as T,i as E,n as D,r as O}from"./keycloakify-angular-login-tokens-make-user-confirm-password-DBWGWE8g.js";import{t as k}from"./keycloakify-angular-login-classes-component-reference-wRFRLxEB.js";import{t as A}from"./keycloakify-angular-login-components-logout-other-sessions-w_Phg9fV.js";import{a as j,t as M}from"./KcPage-DVPFwPD4.js";var N=[`headerNode`],P=[`infoNode`],F=[`socialProvidersNode`],I=()=>[`kcButtonClass`,`kcButtonPrimaryClass`,`kcButtonBlockClass`,`kcButtonLargeClass`],L=()=>[`kcButtonClass`,`kcButtonDefaultClass`,`kcButtonBlockClass`,`kcButtonLargeClass`];function R(t,n){if(t&1&&(h(0,`span`,2),a(1)),t&2){let t=C();e(`kcClass`,`kcWebAuthnKeyIcon`),x(),r(` `,t.i18n.msgStr(`webauthn-registration-title`),`
+`)}}function z(t,n){if(t&1&&(y(0,`form`,10)(1,`button`,11),a(2),b()()),t&2){let t=C(),n=c(0);e(`action`,n.loginAction,u)(`kcClass`,`kcFormClass`),x(),e(`kcClass`,s(4,L)),x(),r(` `,t.i18n.msgStr(`doCancel`),` `)}}var B=(()=>{class r extends k{constructor(){super(),this.kcContext=v(D),this.loginResourceInjectorService=v(M),this.i18n=v(O),this.doUseDefaultCss=v(T),this.classes=v(E),this.displayRequiredFields=!1,this.displayInfo=!1,this.displayMessage=!0,this.headerNode=w(`headerNode`),this.infoNode=w(`infoNode`),this.socialProvidersNode=w(`socialProvidersNode`),this.authButtonId=`authenticateWebAuthnButton`;let{url:e,challenge:t,userid:n,username:r,signatureAlgorithms:i,rpEntityName:a,rpId:o,attestationConveyancePreference:s,authenticatorAttachment:c,requireResidentKey:l,userVerificationRequirement:u,createTimeout:d,excludeCredentialIds:f}=this.kcContext,p=[{type:`module`,id:`WebAuthnRegisterScript`,textContent:`
+              import { registerByWebAuthn } from "${e.resourcesPath}/js/webauthnRegister.js";
+              const registerButton = document.getElementById('${this.authButtonId}');
+              registerButton.addEventListener("click", function() {
+                  const input = {
+                      challenge : '${t}',
+                      userid : '${n}',
+                      username : '${r}',
+                      signatureAlgorithms : ${JSON.stringify(i)},
+                      rpEntityName : ${JSON.stringify(a)},
+                      rpId : ${JSON.stringify(o)},
+                      attestationConveyancePreference : ${JSON.stringify(s)},
+                      authenticatorAttachment : ${JSON.stringify(c)},
+                      requireResidentKey : ${JSON.stringify(l)},
+                      userVerificationRequirement : ${JSON.stringify(u)},
+                      createTimeout : ${d},
+                      excludeCredentialIds : ${JSON.stringify(f)},
+                      initLabel : ${JSON.stringify(this.i18n.msgStr(`webauthn-registration-init-label`))},
+                      initLabelPrompt : ${JSON.stringify(this.i18n.msgStr(`webauthn-registration-init-label-prompt`))},
+                      errmsg : ${JSON.stringify(this.i18n.msgStr(`webauthn-unsupported-browser-text`))}
+                  };
+                  registerByWebAuthn(input);
+              });
+          `}];this.loginResourceInjectorService.insertAdditionalScripts(p)}static{this.ɵfac=function(e){return new(e||r)}}static{this.ɵcmp=S({type:r,selectors:[[`kc-webauthn-register`]],viewQuery:function(e,t){e&1&&m(t.headerNode,N,5)(t.infoNode,P,5)(t.socialProvidersNode,F,5),e&2&&o(3)},features:[i([{provide:k,useExisting:_(()=>r)}]),d],decls:14,vars:9,consts:[[`headerNode`,``],[`id`,`register`,`method`,`post`,3,`kcClass`,`action`],[3,`kcClass`],[`type`,`hidden`,`id`,`clientDataJSON`,`name`,`clientDataJSON`],[`type`,`hidden`,`id`,`attestationObject`,`name`,`attestationObject`],[`type`,`hidden`,`id`,`publicKeyCredentialId`,`name`,`publicKeyCredentialId`],[`type`,`hidden`,`id`,`authenticatorLabel`,`name`,`authenticatorLabel`],[`type`,`hidden`,`id`,`transports`,`name`,`transports`],[`type`,`hidden`,`id`,`error`,`name`,`error`],[`type`,`submit`,3,`kcClass`,`id`,`value`],[`id`,`kc-webauthn-settings-form`,`method`,`post`,3,`action`,`kcClass`],[`type`,`submit`,`id`,`cancelWebAuthnAIA`,`name`,`cancel-aia`,`value`,`true`,3,`kcClass`]],template:function(r,i){if(r&1&&(g(0),f(1,R,2,2,`ng-template`,null,0,t),y(3,`form`,1)(4,`div`,2),h(5,`input`,3)(6,`input`,4)(7,`input`,5)(8,`input`,6)(9,`input`,7)(10,`input`,8)(11,`kc-logout-other-sessions`),b()(),h(12,`input`,9),l(13,z,3,5,`form`,10)),r&2){let t=n(i.kcContext.url),r=i.kcContext.isSetRetry,a=i.kcContext.isAppInitiatedAction;x(3),e(`kcClass`,`kcFormClass`)(`action`,t.loginAction,u),x(),e(`kcClass`,`kcFormGroupClass`),x(8),e(`kcClass`,s(8,I))(`id`,i.authButtonId)(`value`,i.i18n.msgStr(`doRegisterSecurityKey`)),x(),p(!r&&a?13:-1)}},dependencies:[j,A],encapsulation:2,changeDetection:0})}}return r})();export{B as WebauthnRegisterComponent};

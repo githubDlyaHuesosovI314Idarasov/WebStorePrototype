@@ -10,6 +10,6 @@ namespace DAL.Models
         public CityInfo City { get; set; } = null!;
         public StreetInfo Street { get; set; } = null!;
         public String HouseNumber { get; set; } = null!;
-
+        public LocalityType LocalityType { get; set; }
     }
 }

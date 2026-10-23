@@ -25,12 +25,12 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ViewedProductDTO> GetViewedProductsAsync([FromQuery] Guid id) {
+        public async Task<ViewedProductDTO> GetViewedProductsAsync(Guid id) {
             return await _mediator.Send(new GetViewedProductsQuery(id));
         }
 
         [HttpPost("{productId:guid}")]
-        public async Task AddViewedProductProducts(Guid productId, [FromQuery] String? userId) 
+        public async Task AddViewedProductProducts(Guid productId, String? userId) 
         {
             await _mediator.Send(new AddViewedProductCommand(productId, userId));
         }

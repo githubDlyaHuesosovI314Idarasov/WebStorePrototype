@@ -22,50 +22,50 @@ namespace WebStorePrototype.Server.Controllers.CRM
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAgreementsAsync([Query] GetAgreementsQueryParams queryParams)
+        public async Task<IActionResult> GetAgreementsAsync([FromQuery] GetAgreementsQueryParams queryParams)
         {
             var result = await _agreementsService.GetAgreements(queryParams);
             return Ok(result);  
         }
 
         [HttpPost]
-        public async Task<IActionResult> PostAgreementsAsync([Query] PostAgreementsQueryParams queryParams, [Body] AgreementAttributes agreementAttributes)
+        public async Task<IActionResult> PostAgreementsAsync([FromQuery] PostAgreementsQueryParams queryParams, [FromBody] AgreementAttributes agreementAttributes)
         {
             var result = await _agreementsService.PostAgreements(queryParams, agreementAttributes);
             return Ok(result);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetAgreementAsync(Int64 id)
+        public async Task<IActionResult> GetAgreementAsync([FromRoute(Name = "id")] Int64 id)
         {
             var result = await _agreementsService.GetAgreement(id); 
             return Ok(result);
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> PatchAgreement(Int64 id, [Body] PatchAgreementRequestBody body)
+        public async Task<IActionResult> PatchAgreement([FromRoute(Name = "id")] Int64 id, [FromBody] PatchAgreementRequestBody body)
         {
             var result = await _agreementsService.PatchAgreement(id, body);
             return Ok(result);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteAgreement(Int64 id)
+        public async Task<IActionResult> DeleteAgreement([FromRoute(Name = "id")] Int64 id)
         {
             var result = await _agreementsService.DeleteAgreement(id);
             return Ok(result);
         }
 
-        [HttpPost("/{agreeement_id}/comments")]
-        public async Task<IActionResult> PostComment([AliasAs("agreement_id")] Int64 id, [Body] CommentBody body)
+        [HttpPost("/{agreement_id}/comments")]
+        public async Task<IActionResult> PostComment([FromRoute(Name = "agreement_id")] Int64 id, [FromBody] CommentBody body)
         {
             var result = await _agreementsService.PostComment(id, body);
             return Ok(result);
 
         }
 
-        [HttpPost("/{agreeement_id}/delivery")]
-        public async Task<IActionResult> PostDelivery([AliasAs("agreement_id")] Int64 id, [Body] DeliveryBody body)
+        [HttpPost("/{agreement_id}/delivery")]
+        public async Task<IActionResult> PostDelivery([FromRoute(Name = "agreement_id")] Int64 id, [FromBody] DeliveryBody body)
         {
             var result = await _agreementsService.PostDelivery(id, body);
             return Ok(result);
@@ -86,7 +86,7 @@ namespace WebStorePrototype.Server.Controllers.CRM
         }
 
         [HttpGet("statuses")]
-        public async Task<GetListResponse<AgreementStatus>> GetStatuses([Query] GetAgreementStatusesQueryParams queryParams)
+        public async Task<GetListResponse<AgreementStatus>> GetStatuses([FromQuery] GetAgreementStatusesQueryParams queryParams)
         {
             var result = await _agreementsService.GetStatuses(queryParams);
             return result;

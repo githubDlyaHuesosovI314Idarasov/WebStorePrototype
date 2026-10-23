@@ -1,4 +1,4 @@
-export enum LocalityCategory{
+export enum LocalityType{
     City,
     Town,
     Village,

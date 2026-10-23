@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { FullAddress } from '../../interfaces/address-ifn';
+import { CityInfo } from '../../interfaces/city-info';
+import { StreetInfo } from '../../interfaces/street-info';
+
 
 
 @Injectable({
@@ -13,11 +15,11 @@ export class SettlementsService {
   
   constructor(private http: HttpClient) {}
 
-  getCities() : Observable<FullAddress[]>{
-    return this.http.get<FullAddress[]>(`${this.baseUrl}/autocomplete/settlements`);
+  getCities() : Observable<CityInfo[]>{
+    return this.http.get<CityInfo[]>(`${this.baseUrl}/autocomplete/cities`);
   }
 
-  getStreets() : Observable<FullAddress[]>{
-    return this.http.get<FullAddress[]>(`${this.baseUrl}/autocomplete/streets`);
+  getStreets() : Observable<StreetInfo[]>{
+    return this.http.get<StreetInfo[]>(`${this.baseUrl}/autocomplete/streets`);
   }
 }

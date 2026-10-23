@@ -19,25 +19,25 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<FavoriteProductDTO> GetFavoriteProduct([FromQuery] Guid id)
+        public async Task<FavoriteProductDTO> GetFavoriteProduct(Guid id)
         {
             return await _mediator.Send(new GetFavoriteProductQuery(id));
         }
 
         [HttpPost("{productId:guid}")]
-        public async Task AddFavoriteProduct(Guid productId, [FromQuery] String? userId)
+        public async Task AddFavoriteProduct(Guid productId, String? userId)
         {
             await _mediator.Send(new AddFavoriteProductCommand(productId, userId));
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task RemoveFavoriteProduct([FromQuery]Guid id)
+        public async Task RemoveFavoriteProduct(Guid id)
         {
             await _mediator.Send(new RemoveFavoriteProductCommand(id));
         }
 
         [HttpPut]
-        public async Task UpdateFavoriteProduct(FavoriteProduct product)
+        public async Task UpdateFavoriteProduct([FromBody] FavoriteProduct product)
         {
             await _mediator.Send(new UpdateFavoriteProductCommand(product));
         }

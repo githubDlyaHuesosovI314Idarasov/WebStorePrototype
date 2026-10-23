@@ -28,7 +28,7 @@ namespace WebStorePrototype.Server.Controllers.CRM
         }
 
         [HttpPost]
-        public async Task<IActionResult> PostPayment([Query] PostPaymentQueryParams queryParams, [Body] PostPaymentRequestBody body)
+        public async Task<IActionResult> PostPayment([FromQuery] PostPaymentQueryParams queryParams, [FromBody] PostPaymentRequestBody body)
         {
             var result = await _paymentService.PostPayment(queryParams, body);
             return Ok(result);

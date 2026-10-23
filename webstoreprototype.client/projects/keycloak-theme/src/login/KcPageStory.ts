@@ -8,13 +8,21 @@ import type { KcContextExtension, KcContextExtensionPerPage } from './KcContext'
 import { classes, doMakeUserConfirmPassword, doUseDefaultCss, getKcPage } from './KcPage';
 import { getI18n } from './i18n';
 
+
 const kcContextExtension: KcContextExtension = {
   themeName: themeNames[0],
   properties: {
     ...kcEnvDefaults,
   },
 };
-const kcContextExtensionPerPage: KcContextExtensionPerPage = {};
+const kcContextExtensionPerPage: KcContextExtensionPerPage = {
+
+  "login-sms.ftl" : {
+    url: {
+      loginAction: '#'
+    }
+  }
+};
 
 export const { getKcContextMock } = createGetKcContextMock({
   kcContextExtension,
@@ -48,6 +56,7 @@ export const decorators = (_: unknown, context: StoryContextLike) => ({
 @Component({
   selector: 'kc-page-story',
   template: `@if (pageComponent) {
+
     <kc-root
       [page]="pageComponent"
       [userProfileFormFields]="userProfileFormFieldsComponent"

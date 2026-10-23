@@ -38,7 +38,8 @@
             ],
             "styles": [
               "src/material-theme.scss",
-              "src/styles.css"
+              "src/styles.sass",
+              "node_modules/intl-tel-input/dist/css/intlTelInput.css"
             ]
           },
           "configurations": {
@@ -100,7 +101,7 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.sass"
             ],
             "karmaConfig": "karma.conf.js"
           }
@@ -149,7 +150,7 @@
           "builder": "@analogjs/platform:vite",
           "options": {
             "configFile": "projects/keycloak-theme/vite.config.ts",
-            "outputPath": "projects/keycloak-theme/dist",
+            "outputPath": "dist",
             "main": "projects/keycloak-theme/src/main.ts",
             "index": "projects/keycloak-theme/index.html",
             "tsConfig": "projects/keycloak-theme/tsconfig.app.json",
@@ -158,10 +159,20 @@
               {
                 "glob": "**/*",
                 "input": "projects/keycloak-theme/public"
+              },
+              "projects/keycloak-theme/public",
+              {
+                "glob": "*.{png,webp}",
+                "input": "node_modules/intl-tel-input/dist/img",
+                "output": "assets/intl-tel-input"
               }
             ],
             "styles": [
-              "projects/keycloak-theme/src/styles.sass"
+              "projects/keycloak-theme/src/styles.scss",
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap/scss/bootstrap.scss",
+              "node_modules/intl-tel-input/dist/css/intlTelInput.css",
+              "src/material-theme.scss"
             ]
           },
           "configurations": {

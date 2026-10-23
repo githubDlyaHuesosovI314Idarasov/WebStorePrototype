@@ -20,25 +20,25 @@ namespace WebStorePrototype.Server.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        public async Task<ComparedProductDTO> GetComapedProductAsync([FromQuery] Guid id)
+        public async Task<ComparedProductDTO> GetComapedProductAsync(Guid id)
         {
             return await _mediator.Send(new GetComparedProductQuery(id));
         }
 
         [HttpPost("{productId:guid}")]
-        public async Task AddComparedProduct([FromQuery] Guid productId, [FromQuery] String? userId)
+        public async Task AddComparedProduct(Guid productId, String? userId)
         {
             await _mediator.Send(new AddComparedProductCommand(productId, userId));
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task RemoveComparedProduct([FromQuery] Guid id)
+        public async Task RemoveComparedProduct(Guid id)
         {
             await _mediator.Send(new RemoveComparedProductCommand(id));
         }
 
         [HttpPut]
-        public async Task UpdateComparedProduct([FromQuery] ComparedProduct product)
+        public async Task UpdateComparedProduct(ComparedProduct product)
         {
             await _mediator.Send(new UpdateComparedProductCommand(product));
         }

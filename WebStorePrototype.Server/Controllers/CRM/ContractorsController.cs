@@ -30,7 +30,7 @@ namespace WebStorePrototype.Server.Controllers.CRM
         }
 
         [HttpPost]
-        public async Task<IActionResult> PostContractors([Query] PostContractorsQueryParams queryParams, [Body] NewContractorAttributes newContractorAttributes)
+        public async Task<IActionResult> PostContractors([FromQuery] PostContractorsQueryParams queryParams, [FromBody] NewContractorAttributes newContractorAttributes)
         {
            var result = await _contractorsService.PostContractors(queryParams, newContractorAttributes);
            return Ok(result);

@@ -5,6 +5,7 @@ using Polly.Retry;
 using StackExchange.Redis;
 using System.Net;
 using WebStorePrototype.Server.Services;
+using WebStorePrototype.Server.Services.Keycloak;
 
 namespace WebStorePrototype.Server.Extensions
 {

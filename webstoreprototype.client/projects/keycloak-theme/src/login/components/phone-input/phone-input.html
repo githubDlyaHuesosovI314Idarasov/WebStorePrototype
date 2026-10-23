@@ -1,0 +1,12 @@
+@let attr = attribute();
+@if(attr){
+    <input
+        #phoneInput
+        [id]="attr.name"
+        type="tel"
+        [value]="value()"
+        autocomplete="tel"
+        class="form-control"
+    />
+    <input type="hidden" [name]="attr.name" [value]="fullNumber()"/>
+}

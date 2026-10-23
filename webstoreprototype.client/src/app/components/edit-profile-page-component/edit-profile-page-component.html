@@ -1,4 +1,4 @@
-<form>
+<form [formGroup]="form" (ngSubmit)="save()">
     <div class="container-fluid py-4">
         <div class="d-flex flex-row mb-4 ms-4 justify-content-start">
             <h2 class="h2">Your profile</h2>
@@ -8,12 +8,12 @@
         <div class="d-flex flex-row justify-content-center mb-4">
             <div class="flex-colum mx-4 flex-grow-1">
                 <label class="form-label">Username</label> 
-                <input class="form-control flex-grow-1" type="text"/> 
+                <input class="form-control flex-grow-1" type="text" formControlName="username"/> 
             </div>
             
             <div class="flex-column mx-4 flex-grow-1">
                 <label class="form-label">Email</label> 
-                <input class="form-control" type="text"/>
+                <input class="form-control" type="text" formControlName="email"/>
             </div>
 
         </div>
@@ -21,12 +21,12 @@
         <div class="d-flex flex-row justify-content-center mb-4">
             <div class="flex-column mx-4  flex-grow-1">
                 <label class="form-label">First Name</label> 
-                <input class="form-control" type="text"/> 
+                <input class="form-control" type="text" formControlName="firstName"/> 
             </div>
             
             <div class="flex-column mx-4 flex-grow-1">
                 <label class="form-label">Second Name</label>
-                <input class="form-control" type="text"/>
+                <input class="form-control" type="text" formControlName="secondName"/>
             </div>
 
         </div>
@@ -34,12 +34,12 @@
         <div class="d-flex flex-row justify-content-center mb-4">
             <div class="flex-column mx-4 flex-grow-1">
                 <label class="form-label">Third Name</label> 
-                <input class="form-control" type="text"/> 
+                <input class="form-control" type="text" formControlName="thirdName"/> 
             </div>
             
             <div class="flex-column mx-4 flex-grow-1">
                 <label class="form-label">Phone Number</label>
-                <input class="form-control" type="text"/>
+                <input class="form-control" type="text" formControlName="phoneNumber" />
             </div>
 
         </div>

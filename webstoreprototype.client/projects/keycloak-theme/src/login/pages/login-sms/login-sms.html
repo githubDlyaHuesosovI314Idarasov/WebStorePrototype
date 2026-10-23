@@ -1,0 +1,67 @@
+@let url = kcContext.url;
+@let auth = kcContext.auth;
+<!--
+<ng-template #headerNode>
+    {{ kcContext.realm.displayName }}
+</ng-template>
+-->
+<ng-template #contentNode>
+   <fa-icon [icon]="faInfoCircle"></fa-icon> {{ i18n.msgStr('smsAuthInstruction') }}
+</ng-template>
+
+
+<ng-template #infoNode>
+    <div class="d-flex justify-content-center">
+        <span id="kc-attempted-username">{{ auth?.attemptedUsername }}</span>
+        <a id="reset-login" class="ms-3" [href]="url?.loginRestartFlowUrl" [attr.aria-label]="i18n.msgStr('restartLoginTooltip')">
+            {{ i18n.msgStr('restartLoginTooltip') }}
+        </a>
+    </div>
+</ng-template>
+
+
+
+<div id="kc-form">
+    <div id="kc-form-wrapper">
+        <form
+            id="kc-sms-code-login-form"
+            method="post"
+            [action]="url.loginAction"
+            [kcClass]="'kcFormClass'"
+        >
+            <div [kcClass]="'kcFormGroupClass'">
+                <!--
+                    <div [kcClass]="'kcLabelWrapperClass'">
+                        <label for="code" [kcClass]="'kcLabelClass'">
+                            {{ i18n.msgStr('smsAuthLabel') }}
+                        </label>
+                    </div>
+                -->
+                <div [kcClass]="'kcInputWrapperClass'">
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        autofocus
+                        [kcClass]="'kcInputClass'"
+                    />
+                </div>
+            </div>
+
+            <div [kcClass]="['kcFormGroupClass']">
+                <div id="kc-form-buttons" [kcClass]="'kcFormButtonsClass'">
+                    <input
+                        type="submit"
+                        [kcClass]="[
+                            'kcButtonClass',
+                            'kcButtonPrimaryClass',
+                            'kcButtonBlockClass',
+                            'kcButtonLargeClass'
+                        ]"
+                        [value]="i18n.msgStr('doSubmit')"
+                    />
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

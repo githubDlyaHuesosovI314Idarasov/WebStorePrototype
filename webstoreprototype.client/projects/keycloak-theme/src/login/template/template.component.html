@@ -6,82 +6,51 @@
 @let isReadyToRender = isReadyToRender$ | async;
 
 @if (isReadyToRender) {
+    <kc-navbar-component></kc-navbar-component>
+
     <div [kcClass]="'kcLoginClass'">
-        <div [kcClass]="'kcHeaderClass'">
+        <div [kcClass]="'kcHeaderClass'" class="m-4">
             <div class="d-none d-sm-none d-md-block">
-                <div class="row d-flex justify-content-center">
-                    <div class="col-md-2">
-                        <div class="card p-2 rounded-3 shadow-lg border-0">
+                <div class="row">
+                    <div class="col d-flex"></div>
+
+                    <div class="col-md-4 d-flex justify-content-center">
+                        <div class="card p-3 py-4 rounded-3 shadow-lg border-0">
                             <img class="mx-auto d-block mb-2" [src]="logoPng" alt="logo"/>
-                            <h5 class="card-title">WebMarketplacePrototype</h5>
+                            <h5 class="card-title d-flex justify-content-center">WebMarketplacePrototype</h5>
                         </div>
+                    </div>
+                    <div class="col-md-4 d-flex justify-content-end">
+                        <kc-language-select-card></kc-language-select-card>
                     </div>
                 </div>
             </div>
         </div>
         
-        <div class="row justify-content-center flex">
-            <div class="col-md-6 col-lg-4">
+        <div class="row justify-content-center m-0">
+            <div class=" col-lg-4 col-xl-4">
                 <div [kcClass]="'kcFormCardClass'">
                     <header [kcClass]="'kcFormHeaderClass'">
-                        <!-- Locale switcher -->
-                        @if (i18n.enabledLanguages.length > 1) {
-                            <div
-                                id="kc-locale"
-                                [kcClass]="'kcLocaleMainClass'"
-                            >
-                                <div
-                                    id="kc-locale-wrapper"
-                                    [kcClass]="'kcLocaleWrapperClass'"
-                                >
-                                    <div id="kc-locale-dropdown" class="menu-button-links" [kcClass]="'kcLocaleDropDownClass'">
-                                        <button tabindex="1" id="kc-current-locale-link" aria-haspopup="true" aria-expanded="false" aria-controls="language-switch1" [attr.aria-label]="i18n.msgStr('languages')" 
-                                        class="btn btn-light text-dark">
-                                            {{ i18n.currentLanguage.label }}
-                                        </button>
-                                        <ul
-                                            role="menu"
-                                            tabindex="-1"
-                                            aria-labelledby="kc-current-locale-link"
-                                            aria-activedescendant=""
-                                            id="language-switch1"
-                                            [kcClass]="'kcLocaleListClass'"
-                                        >
-                                            @for (entry of i18n.enabledLanguages; track entry; let idx = $index) {
-                                                <li
-                                                    role="none"
-                                                    [kcClass]="'kcLocaleListItemClass'"
-                                                >
-                                                    <a
-                                                        role="menuitem"
-                                                        tabindex="-1"
-                                                        [href]="entry.href"
-                                                        [kcClass]="'kcLocaleItemClass'"
-                                                        [id]="'language-' + idx"
-                                                    >
-                                                        {{ entry.label }}
-                                                    </a>
-                                                </li>
-                                            }
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        }
 
                         <!-- Header content -->
                         <ng-template #node>
-                            @if (auth && !auth.showUsername && !auth.showResetCredentials) {
-                                <h1 id="kc-page-title">
+                            @if(kcContext.pageId === 'login-sms.ftl'){
+                                <h3 id="kc-page-title" class="d-flex justify-content-center m-2 m-md-2 mt-xxl-0">
+                                    {{i18n.msgStr('smsAuthTitle')}}
+                                </h3>
+                            }
+                            @else if (auth && !auth.showUsername && !auth.showResetCredentials) {
+                                <h3 id="kc-page-title" class="d-flex justify-content-center m-2 m-md-2 mt-xxl-0">
                                     @let header = headerNode && headerNode();
                                     @if (header) {
                                         <ng-container [ngTemplateOutlet]="header" />
                                     }
-                                </h1>
+                                </h3>
                             } @else {
                                 <div
                                     id="kc-username"
                                     [kcClass]="'kcFormGroupClass'"
+                                    class="d-none"
                                 >
                                     <label id="kc-attempted-username">{{ auth?.attemptedUsername }}</label>
                                     <a
@@ -123,6 +92,7 @@
                     <div id="kc-content" class="card-body">
                         <div id="kc-content-wrapper">
                             <!-- Message display -->
+                             
                             @if (displayMessage && message && (message.type !== 'warning' || !isAppInitiatedAction)) {
                                 <div
                                     [kcClass]="'kcAlertClass'"
@@ -152,6 +122,16 @@
                                     ></span>
                                 </div>
                             }
+                            @if (kcContext.pageId === 'login-sms.ftl') {
+                                @let content = contentNode && contentNode();
+                                @if (content) {
+                                    <div class="alert alert-info mx-1 mx-sm-1 mb-3 mx-md-5" role="alert">
+                                        <ng-container [ngTemplateOutlet]="content" />
+                                    </div>
+                                }
+                            }
+
+                            
                             <!-- Content -->
                             <ng-template #pageRef></ng-template>
 
@@ -187,18 +167,22 @@
 
 
                     </div>
+
+                    <!-- Footer block -->
                     <div class="card-footer border-0">
                         
                         @if (kcContext.pageId === 'register.ftl') {
                             <div class="d-flex justify-content-center">
-                                <a [href]="url.loginUrl">
-                                    Back to Login
+                                <a [href]="url.loginUrl" [innerHTML]="i18n.msgStr('backToLogin') | kcSanitize: 'html'">
+                                 Back to Login
                                 </a>
                             </div>
-                        } @else if (displayInfo) {
+                        } 
+                        @else if (displayInfo && kcContext.pageId) {
                             <div [kcClass]="'kcSignUpClass'">
                                 <div [kcClass]="'kcInfoAreaWrapperClass'">
                                     @let info = infoNode && infoNode();
+                                    
                                     @if (info) {
                                         <ng-container [ngTemplateOutlet]="info" />
                                     }

@@ -14,6 +14,10 @@ RUN --mount=type=cache,target=/root/.m2 \
 
 RUN jar tf target/keycloak-profile-spi-1.0-SNAPSHOT.jar \
     | grep -q 'META-INF/services/org.keycloak.services.resource.RealmResourceProviderFactory'
+RUN jar tf target/keycloak-profile-spi-1.0-SNAPSHOT.jar \
+    | grep -q 'META-INF/services/org.keycloak.connections.jpa.entityprovider.JpaEntityProviderFactory'
+RUN jar tf target/keycloak-profile-spi-1.0-SNAPSHOT.jar \
+    | grep -q 'META-INF/jpa-changelog-user-phone.xml'
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS kc-build
 COPY keycloak-2fa-sms-authenticator-main/target/dasniko.keycloak-2fa-sms-authenticator.jar /opt/keycloak/providers/

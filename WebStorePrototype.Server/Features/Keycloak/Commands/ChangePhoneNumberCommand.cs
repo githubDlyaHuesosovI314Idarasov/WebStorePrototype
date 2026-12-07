@@ -19,7 +19,7 @@ namespace WebStorePrototype.Server.Features.Keycloak.Commands
         }
         public async Task<Result> Handle(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
         {
-            var changePhoneNumberRequest = ChangePhoneNumberRequestFactory.Create(request.UserId, request.Request.CurrentPhoneNumber, request.Request.NewPhoneNumber);
+            var changePhoneNumberRequest = ChangePhoneNumberRequestFactory.Create(request.UserId, request.Request.NewPhoneNumber);
             var response = await _service.ChangePhoneNumberAsync(changePhoneNumberRequest, cancellationToken);
 
             if (response.IsSuccessful)

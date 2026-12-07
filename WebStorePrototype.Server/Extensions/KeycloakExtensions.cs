@@ -24,11 +24,13 @@ namespace WebStorePrototype.Server.Extensions
             services.AddTransient<IKeycloakUserService, KeycloakUserService>();
             services.AddTransient<IKeycloakPasswordService, KeycloakPasswordService>();
             services.AddTransient<IKeycloakEmailService, KeycloakEmailService>();
+            services.AddTransient<IKeycloakPhoneService, KeycloakPhoneNumberService>();
             services.AddScoped<KeycloakAuthHandler>(); 
             services.AddIKeycloakAdminAPI();
             services.AddIKeycloakTokenAPI();
             services.AddIKeycloakPasswordAPI();
             services.AddIKeycloakEmailAPI();
+            services.AddIKeycloakPhoneAPI();
         }
 
         private static void AddKeycloakAuth(this IServiceCollection services, IConfiguration configuration)
@@ -82,6 +84,27 @@ namespace WebStorePrototype.Server.Extensions
                 httpClient.BaseAddress = new Uri(settings.BaseUrl);
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
             });
+        }
+
+
+        private static void AddIKeycloakPhoneAPI(this IServiceCollection services)
+        {
+            services.AddRefitClient<IKeycloakPhoneAPI>()
+                .ConfigureHttpClient((serviceProvider, httpClient) =>
+                {
+                    var settings = serviceProvider.GetRequiredService<IOptions<KeycloakConfiguration>>().Value;
+                    httpClient.BaseAddress = new Uri(settings.BaseUrl);
+                    httpClient.Timeout = TimeSpan.FromSeconds(30);
+                })
+                .AddHttpMessageHandler<KeycloakAuthHandler>()
+                .AddStandardResilienceHandler(options =>
+                {
+                    // Changing a phone number is not idempotent: only timeouts and a circuit breaker,
+                    // no automatic retries.
+                    options.Retry.MaxRetryAttempts = 0;
+                    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(30);
+                    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
+                });
         }
 
 

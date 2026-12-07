@@ -8,7 +8,7 @@ namespace WebStorePrototype.Server.Models.Validators.Commands
         public ConfirmPhoneChangeCommandValidator()
         {
             RuleFor(x => x.Code)
-                .Matches(@"^\d{6}$").WithErrorCode("INVALID_CODE_FORMAT").WithMessage("The code must be a 6-digit number.");
+                .Matches(@"^\d{6}$").WithErrorCode("INVALID_CODE").WithMessage("The code must be a 6-digit number.");
         }
     }
 }

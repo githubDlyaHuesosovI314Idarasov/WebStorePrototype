@@ -16,7 +16,7 @@ namespace WebStorePrototype.Server.Extensions
                 .Bind(configuration.GetSection("Verification"))
                 .Validate(o => !String.IsNullOrWhiteSpace(o.HmacKey), "Verification:HmacKey is required.")
                 .Validate(o => o.CodeTtl > TimeSpan.Zero && o.CodeTtl <= TimeSpan.FromMinutes(30), "Verification:CodeTtl must be between 1 minute and 30 minutes.")
-                .Validate(o => o.ResendCooldown >= TimeSpan.FromSeconds(30), "Verification:ResendCooldown must be at least 30 seconds.")
+                .Validate(o => o.ResendCooldown >= TimeSpan.FromSeconds(60), "Verification:ResendCooldown must be at least 60 seconds.")
                 .Validate(o => o.MaxAttempts is > 0 and <= 10, "Verification:MaxAttempts must be between 1 and 10.")
                 .Validate(o => o.MaxSendsPerDayUser > 0 && o.MaxSendsPerDayTarget > 0, "Verification daily limits must be positive.")
                 .ValidateOnStart();

@@ -30,7 +30,7 @@ namespace WebStorePrototype.Server.Features.Keycloak.Commands
                 return Result.Failure(new Error("DAILY_LIMIT_EXCEEDED", "Daily limit reached. Try again tomorrow."));
             }
 
-            await notifier.SendEmailAsync(new(newEmail, "email-change-code", new() { ["code"] = code }), ct);
+            await notifier.SendEmailAsync(new(newEmail, "email-change-code", new() { ["code"] = code! }), ct);
 
             var user = await mediator.Send(new GetUserQuery(command.UserId), ct);
             if (!String.IsNullOrWhiteSpace(user?.Email))

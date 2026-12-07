@@ -91,7 +91,7 @@ namespace WebStorePrototype.Server.Services
 
             var storedHash = await _db.HashGetAsync(key, "hash");
             var storedTarget = await _db.HashGetAsync(key, "target");
-            if (storedHash.IsNull || storedTarget.IsNull)
+            if (storedHash.IsNullOrEmpty || storedTarget.IsNullOrEmpty)
             {
                 await _db.KeyDeleteAsync(key);
                 return (ConfirmStatus.Invalid, null);

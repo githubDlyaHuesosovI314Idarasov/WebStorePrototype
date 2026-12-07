@@ -84,7 +84,12 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
             return error(Response.Status.CONFLICT, "PHONE_NUMBER_IN_USE", "Phone number is already in use.");
         }
 
-        EntityManager entityManager = session.getProvider(JpaConnectionProvider.class).getEntityManager();
+        JpaConnectionProvider jpaConnectionProvider = session.getProvider(JpaConnectionProvider.class);
+        if (jpaConnectionProvider == null) {
+            return error(Response.Status.INTERNAL_SERVER_ERROR, "PHONE_CHANGE_FAILED", "Phone uniqueness storage is unavailable.");
+        }
+
+        EntityManager entityManager = jpaConnectionProvider.getEntityManager();
         if (isTakenInUserPhone(entityManager, newPhone, user.getId())) {
             event.error(Errors.INVALID_INPUT);
             return error(Response.Status.CONFLICT, "PHONE_NUMBER_IN_USE", "Phone number is already in use.");

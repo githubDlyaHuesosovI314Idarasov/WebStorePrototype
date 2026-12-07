@@ -20,6 +20,7 @@ RUN jar tf target/keycloak-profile-spi-1.0-SNAPSHOT.jar \
     | grep -q 'META-INF/jpa-changelog-user-phone.xml'
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS kc-build
+ENV KC_DB=postgres
 COPY keycloak-2fa-sms-authenticator-main/target/dasniko.keycloak-2fa-sms-authenticator.jar /opt/keycloak/providers/
 COPY --from=spi-build /build/target/keycloak-profile-spi-1.0-SNAPSHOT.jar /opt/keycloak/providers/
 RUN /opt/keycloak/bin/kc.sh build 

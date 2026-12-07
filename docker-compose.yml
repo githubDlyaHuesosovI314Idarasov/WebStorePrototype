@@ -93,6 +93,8 @@ services:
     build:
       context: .
       dockerfile: keycloak/Dockerfile
+      args:
+        KEYCLOAK_VERSION: ${KEYCLOAK_VERSION:-26.7.0}
     command: start --import-realm
     environment:
       KC_HOSTNAME: ${KEYCLOAK_HOSTNAME}
@@ -104,7 +106,8 @@ services:
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - ./providers:/opt/keycloak/providers/  
+      # Do not mount ./providers here: it would shadow the providers baked into the image
+      # (SPI and 2FA jars) with the copies committed to the repository.
       - ./keycloak/WebMarketplaceRealm-realm.json:/opt/keycloak/data/import/WebMarketplaceRealm-realm.json:ro
     ports:
       - "8080:8080"

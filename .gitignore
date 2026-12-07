@@ -372,3 +372,4 @@ FodyWeavers.xsd
 
 # Maven build output of the profile SPI
 keycloak-profile-spi/keycloak-profile-spi/target/
+providers/keycloak-profile-spi-*.jar

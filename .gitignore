@@ -369,3 +369,6 @@ FodyWeavers.xsd
 
 # Database dumps and ad-hoc SQL (may contain personal data)
 *.sql
+
+# Maven build output of the profile SPI
+keycloak-profile-spi/keycloak-profile-spi/target/

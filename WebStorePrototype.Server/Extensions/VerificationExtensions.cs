@@ -45,6 +45,11 @@ namespace WebStorePrototype.Server.Extensions
                 .Validate(o => o.TimeoutSeconds is > 0 and <= 120, "Email:TimeoutSeconds must be between 1 and 120.")
                 .ValidateOnStart();
 
+            services.AddOptions<SmsOptions>()
+                .Bind(configuration.GetSection("Sms"))
+                .Validate(o => o.TimeoutSeconds is > 0 and <= 120, "Sms:TimeoutSeconds must be between 1 and 120.")
+                .ValidateOnStart();
+
             services.AddSingleton<IVerificationService, RedisVerificationService>();
             services.AddScoped<INotificationPublisher, MasstransitNotificationPublisher>();
 
@@ -54,21 +59,145 @@ namespace WebStorePrototype.Server.Extensions
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             });
 
-            if (!environment.IsDevelopment())
+            services.AddHttpClient("twilio", (serviceProvider, client) =>
             {
-                // A real SMS provider has not been selected yet. Never fall back to a stub
-                // outside Development: a missing gateway must fail the start-up.
-                throw new InvalidOperationException("No SMS gateway is configured. Implement ISmsGateway before running outside Development.");
+                var options = serviceProvider.GetRequiredService<IOptions<SmsOptions>>().Value;
+                client.BaseAddress = new Uri(String.IsNullOrWhiteSpace(options.BaseUrl)
+                    ? "https://api.twilio.com"
+                    : options.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+            });
+
+            var emailOptions = configuration.GetSection("Email").Get<EmailOptions>() ?? new EmailOptions();
+            var smsOptions = configuration.GetSection("Sms").Get<SmsOptions>() ?? new SmsOptions();
+
+            AddEmailGateway(services, emailOptions, environment);
+            AddSmsGateway(services, smsOptions, environment);
+        }
+
+        private static void AddEmailGateway(IServiceCollection services, EmailOptions options, IHostEnvironment environment)
+        {
+            var mode = ResolveMode(options.Mode, environment, options.HasHttpEndpoint,
+                EmailOptions.FakeMode, EmailOptions.HttpMode, EmailOptions.HttpWithOutboxMode, "Email");
+
+            switch (mode)
+            {
+                case EmailOptions.FakeMode:
+                    services.AddSingleton<IEmailGateway, FakeEmailGateway>();
+                    break;
+
+                case EmailOptions.HttpMode:
+                    RequireHttpEndpoint(options);
+                    services.AddSingleton<IEmailGateway, HttpEmailGateway>();
+                    break;
+
+                case EmailOptions.HttpWithOutboxMode:
+                    RequireHttpEndpoint(options);
+                    services.AddSingleton<FakeEmailGateway>();
+                    services.AddSingleton<HttpEmailGateway>();
+                    services.AddSingleton<IEmailGateway, CompositeEmailGateway>();
+                    break;
+
+                default:
+                    throw new InvalidOperationException($"Unknown Email:Mode '{mode}'.");
+            }
+        }
+
+        private static void AddSmsGateway(IServiceCollection services, SmsOptions options, IHostEnvironment environment)
+        {
+            var mode = ResolveMode(options.Mode, environment, options.HasTwilioCredentials,
+                SmsOptions.FakeMode, SmsOptions.TwilioMode, SmsOptions.TwilioWithOutboxMode, "Sms");
+
+            switch (mode)
+            {
+                case SmsOptions.FakeMode:
+                    services.AddSingleton<ISmsGateway, FakeSmsGateway>();
+                    break;
+
+                case SmsOptions.TwilioMode:
+                    RequireTwilio(options);
+                    services.AddSingleton<ISmsGateway, TwilioSmsGateway>();
+                    break;
+
+                case SmsOptions.TwilioWithOutboxMode:
+                    RequireTwilio(options);
+                    services.AddSingleton<FakeSmsGateway>();
+                    services.AddSingleton<TwilioSmsGateway>();
+                    services.AddSingleton<ISmsGateway, CompositeSmsGateway>();
+                    break;
+
+                default:
+                    throw new InvalidOperationException($"Unknown Sms:Mode '{mode}'.");
+            }
+        }
+
+        private static String ResolveMode(String? configured, IHostEnvironment environment, Boolean hasRealConfiguration,
+            String fakeMode, String realMode, String realWithOutboxMode, String section)
+        {
+            var value = configured?.Trim();
+            if (!String.IsNullOrEmpty(value))
+            {
+                if (value.Equals(fakeMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!environment.IsDevelopment())
+                    {
+                        throw new InvalidOperationException($"{section}:Mode={fakeMode} is development-only.");
+                    }
+
+                    return fakeMode;
+                }
+
+                if (value.Equals(realMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    return realMode;
+                }
+
+                if (value.Equals(realWithOutboxMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!environment.IsDevelopment())
+                    {
+                        throw new InvalidOperationException($"{section}:Mode={realWithOutboxMode} is development-only.");
+                    }
+
+                    return realWithOutboxMode;
+                }
+
+                throw new InvalidOperationException($"Unknown {section}:Mode '{value}'.");
             }
 
-            services.AddSingleton<ISmsGateway, FakeSmsGateway>();
-            services.AddSingleton<IEmailGateway>(serviceProvider =>
+            if (environment.IsDevelopment())
             {
-                var options = serviceProvider.GetRequiredService<IOptions<EmailOptions>>().Value;
-                return String.IsNullOrWhiteSpace(options.Endpoint)
-                    ? ActivatorUtilities.CreateInstance<FakeEmailGateway>(serviceProvider)
-                    : ActivatorUtilities.CreateInstance<HttpEmailGateway>(serviceProvider);
-            });
+                return hasRealConfiguration ? realWithOutboxMode : fakeMode;
+            }
+
+            return realMode;
+        }
+
+        private static void RequireHttpEndpoint(EmailOptions options)
+        {
+            if (!options.HasHttpEndpoint ||
+                !Uri.TryCreate(options.Endpoint, UriKind.Absolute, out _))
+            {
+                throw new InvalidOperationException("Email:Endpoint must be an absolute URL when Email:Mode uses HTTP.");
+            }
+        }
+
+        private static void RequireTwilio(SmsOptions options)
+        {
+            if (!options.HasTwilioCredentials)
+            {
+                throw new InvalidOperationException("Sms:Mode requires Sms:AccountSid, Sms:AuthToken and Sms:FromNumber.");
+            }
+
+            if (!options.FromNumber!.StartsWith('+'))
+            {
+                throw new InvalidOperationException("Sms:FromNumber must be in E.164 format (starting with '+').");
+            }
+
+            if (!Uri.TryCreate(options.BaseUrl ?? "https://api.twilio.com", UriKind.Absolute, out _))
+            {
+                throw new InvalidOperationException("Sms:BaseUrl must be an absolute URL.");
+            }
         }
     }
 }

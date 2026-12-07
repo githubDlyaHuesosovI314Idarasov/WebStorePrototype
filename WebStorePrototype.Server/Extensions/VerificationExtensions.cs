@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 using WebStorePrototype.Server.Models.Settings;
 using WebStorePrototype.Server.Services;
 using WebStorePrototype.Server.Services.Base;
@@ -20,6 +21,19 @@ namespace WebStorePrototype.Server.Extensions
                 .Validate(o => o.MaxAttempts is > 0 and <= 10, "Verification:MaxAttempts must be between 1 and 10.")
                 .Validate(o => o.MaxSendsPerDayUser > 0 && o.MaxSendsPerDayTarget > 0, "Verification daily limits must be positive.")
                 .ValidateOnStart();
+
+            if (environment.IsDevelopment())
+            {
+                // Local runs without User Secrets keep working: the ephemeral key below is fine
+                // for development, but pending codes are invalidated by every restart.
+                services.PostConfigure<VerificationOptions>(options =>
+                {
+                    if (String.IsNullOrWhiteSpace(options.HmacKey))
+                    {
+                        options.HmacKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                    }
+                });
+            }
 
             services.AddOptions<PhoneOptions>()
                 .Bind(configuration.GetSection("PhoneOptions"))

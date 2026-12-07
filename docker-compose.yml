@@ -11,6 +11,8 @@ services:
       - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__Postgres=Host=db;Database=${DATABASE_DEV};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - ConnectionStrings__Redis=redis:6379,password=${REDIS_PASSWORD},abortConnect=false
+      - Redis__Endpoint=redis:6379
+      - Redis__Password=${REDIS_PASSWORD}
       - AngularClient__BaseUrl=${ANGULAR_CLIENT_BASE_URL}
       - RabbitMQ__Host=rabbitmq
       - RabbitMQ__Port=5672

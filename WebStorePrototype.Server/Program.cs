@@ -71,11 +71,21 @@ try
             Expiration = TimeSpan.FromMinutes(5),
         };
     });
-    builder.Services.AddStackExchangeRedisCache(x => x.ConfigurationOptions = new ConfigurationOptions()
+    var redisEndpoint = builder.Configuration["Redis:Endpoint"];
+    if (!String.IsNullOrWhiteSpace(redisEndpoint))
     {
-        EndPoints = { builder.Configuration.GetSection("Redis:Endpoint").Value! },
-        Password = builder.Configuration.GetSection("Redis:Password").Value
-    });
+        builder.Services.AddStackExchangeRedisCache(x => x.ConfigurationOptions = new ConfigurationOptions()
+        {
+            EndPoints = { redisEndpoint },
+            Password = builder.Configuration["Redis:Password"]
+        });
+    }
+    else
+    {
+        // Local development without Redis configuration still starts; verification codes
+        // that need Redis fail only when the feature is actually used.
+        builder.Services.AddDistributedMemoryCache();
+    }
     builder.Services.Configure<RabbitMQSettings>(builder.Configuration.GetSection("RabbitMQ"));
     builder.Services.Configure<CookieOptions>(options =>
     {

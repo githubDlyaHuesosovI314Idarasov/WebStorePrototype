@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Polly;
 using Refit;
 using System.Runtime.CompilerServices;
 using WebStorePrototype.Server.Models.Keycloak;
@@ -100,8 +101,9 @@ namespace WebStorePrototype.Server.Extensions
                 .AddStandardResilienceHandler(options =>
                 {
                     // Changing a phone number is not idempotent: only timeouts and a circuit breaker,
-                    // no automatic retries.
-                    options.Retry.MaxRetryAttempts = 0;
+                    // no automatic retries. The retry strategy stays registered (its options are
+                    // validated) but never handles a failure.
+                    options.Retry.ShouldHandle = _ => PredicateResult.False();
                     options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(30);
                     options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
                 });

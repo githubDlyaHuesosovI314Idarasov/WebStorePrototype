@@ -1,0 +1,39 @@
+<form [formGroup]="form" (ngSubmit)="changePhoneNumber()">
+    @if(formMessage){
+        <div class="row mb-2 mx-2"> 
+            <div class="alert alert-secondary" 
+                [class.alert-success]="messageType === 'success'"
+                [class.alert-danger]="messageType === 'danger'"
+                [class.alert-warning]="messageType === 'warning'"                
+                 role="alert">
+                {{formMessage}}
+            </div>
+        </div>
+    }
+    <div class="row mb-2 mx-2">
+        <label class="form-label">Current phone number</label>
+        <intl-tel-input class="form-control" initialCountry="ua" [loadUtils]="loadUtils" />
+        <input class="form-control" type="tel" formControlName="currentPhoneNumber" 
+        autocomplete="current-password" [class.is-invalid]="getFieldError('currentPhoneNumber') !== ''"/>
+        <span class="text-danger">{{ getFieldError('currentPhoneNumber') }}</span>
+    </div>
+    <div class="row mb-2 mx-2">
+        <label class="form-label">New phone number</label>
+        <intl-tel-input class="form-control" initialCountry="ua" [loadUtils]="loadUtils"></intl-tel-input> 
+        <input class="form-control" type="tel" formControlName="newPhoneNumber"
+        autocomplete="new-password" [class.is-invalid]="getFieldError('newPhoneNumber') !== ''"/>
+        <span class="text-danger">{{ getFieldError('newPhoneNumber') }}</span>
+    </div>
+    <div class="row mx-3">
+       <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
+            @if(isSubmitting){
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Updating...
+            }
+            @else
+            {
+                Save changes
+            }
+        </button>
+    </div>
+</form>

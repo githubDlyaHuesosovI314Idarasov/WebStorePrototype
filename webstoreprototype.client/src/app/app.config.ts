@@ -9,7 +9,7 @@ import { provideKeycloakAngular } from './keycloak.config';
 import { provideClientHydration } from '@angular/platform-browser';
 
 const urlCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
-  urlPattern: /^(http:\/\/localhost:8181)(\/.*)?$/i,
+  urlPattern: /^http:\/\/localhost:5000\/api\/.*/i,
   bearerPrefix: 'Bearer'
 });
 

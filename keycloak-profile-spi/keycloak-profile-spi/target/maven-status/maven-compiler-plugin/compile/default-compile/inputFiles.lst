@@ -1,0 +1,12 @@
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\common\PasswordGuard.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\common\ServiceCaller.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\common\SpiErrorResponse.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\email\ChangeEmailRequest.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\email\EmailResourceProvider.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\email\EmailResourceProviderFactory.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\password\ChangePasswordRequest.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\password\PasswordResourceProvider.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\password\PasswordResourceProviderFactory.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\phoneNumber\ChangePhoneRequest.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\phoneNumber\PhoneNumberResourceProvider.java
+D:\prog\fold\WebStorePrototype\keycloak-profile-spi\keycloak-profile-spi\src\main\java\com\webmarketplace\phoneNumber\PhoneNumberResourceProviderFactory.java

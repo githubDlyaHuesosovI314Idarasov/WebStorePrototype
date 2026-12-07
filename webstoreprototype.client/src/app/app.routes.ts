@@ -8,7 +8,7 @@ import { ProductInfoPageComponent } from './components/Product/product-info-page
 import { ProfileComponent } from './components/Profile/profile-component/profile-component';
 import { canActivateAuthRole } from './auth-role-guard';
 import { FavoritePageComponent } from './components/favorite-page-component/favorite-page-component';
-import { EditProfilePageComponent } from './components/edit-profile-page-component/edit-profile-page-component';
+import { EditProfilePageComponent } from './components/Profile/edit-profile-page-component/edit-profile-page-component';
 import { ProfileFavoritesPageComponent } from './components/Profile/profile-favorites-page-component/profile-favorites-page-component';
 import { ProfileReviewsPageComponent } from './components/Profile/profile-reviews-page-component/profile-reviews-page-component';
 import { ProfileOrdersPageLayoutComponent } from './components/Profile/profile-orders-page-layout-component/profile-orders-page-layout-component';
@@ -43,35 +43,31 @@ const routes: Routes = [
     path: 'profile',
     component: ProfileComponent,
     canActivate: [canActivateAuthRole],
+    data: { role: 'view-profile'},
     title: 'Your profile',
     children: [
       {
         path: '',
         redirectTo: 'edit',
-        canActivate: [canActivateAuthRole],
         pathMatch: 'full'
       },
       {
         path: 'edit',
-        canActivate: [canActivateAuthRole],
         component: EditProfilePageComponent,
         title: 'Edit Profile',
       },
       {
         path: 'orders',
-        canActivate: [canActivateAuthRole],
         component: ProfileOrdersPageLayoutComponent,
         title: 'My Orders',
       },
       {
         path: 'favorites',
-        canActivate: [canActivateAuthRole],
         component: ProfileFavoritesPageComponent,
         title: 'My favorites',
       },
       {
         path: 'reviews',
-        canActivate: [canActivateAuthRole],
         component: ProfileReviewsPageComponent,
         title: 'Reviews',
       },
@@ -81,6 +77,8 @@ const routes: Routes = [
   {
     path: 'userStore',
     component: UserStorePage,
+    canActivate: [canActivateAuthRole],
+    data: { role:  'manage-shop'},
     title: 'Your store',
     children: [
       {

@@ -9,7 +9,7 @@
             <fa-icon [icon]="faHeart"></fa-icon>
         </a>
     </li>
-    @if(!authenticated){
+    @if(!authenticated()){
         <li class="nav-item">
             <app-login-link-component (click)="login()"> </app-login-link-component>
         </li>
@@ -17,7 +17,7 @@
             <app-register-link-component (click)="register()"> </app-register-link-component>
         </li>
     }
-    @if(authenticated){
+    @else{
         <li class="nav-link">
             <app-profile-link-component> </app-profile-link-component>
         </li>

@@ -1,4 +1,4 @@
-import { Component, inject, effect } from '@angular/core';
+import { Component, inject, effect, signal } from '@angular/core';
 import { RouterLink } from "@angular/router";
 import Keycloak from 'keycloak-js';
 import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, ReadyArgs, typeEventArgs } from 'keycloak-angular';
@@ -9,6 +9,7 @@ import { LoginLinkComponent } from "../login-link-component/login-link-component
 import { RegisterLinkComponent } from "../register-link-component/register-link-component";
 import { ProfileLinkComponent } from "../Profile/profile-link-component/profile-link-component";
 import { LogoutLinkComponent } from "../logout-link-component/logout-link-component";
+
 @Component({
   selector: 'app-actions-component',
   imports: [RouterLink, FaIconComponent, FontAwesomeModule, LoginLinkComponent, RegisterLinkComponent, ProfileLinkComponent, LogoutLinkComponent],
@@ -16,28 +17,35 @@ import { LogoutLinkComponent } from "../logout-link-component/logout-link-compon
   styleUrl: './actions-component.css',
 })
 export class ActionsComponent {
+  private readonly keycloak = inject(Keycloak);
+  private readonly keycloakEventSignal = inject(KEYCLOAK_EVENT_SIGNAL);
+  authenticated = signal(false);
 
-  authenticated = false;
   faBalanceScale = faBalanceScale;
   faHeart = faHeart;
 
-  constructor(private readonly keycloak: Keycloak) {
-    const keycloakSignal = inject(KEYCLOAK_EVENT_SIGNAL);
-    
+  
+  constructor() {
     effect(() => {
-      const keycloakEvent = keycloakSignal();
+        const event = this.keycloakEventSignal();
 
-      if(keycloakEvent.type === KeycloakEventType.Ready){
-        this.authenticated = typeEventArgs<ReadyArgs>(keycloakEvent.args);
-      }
-      if(keycloakEvent.type === KeycloakEventType.AuthLogout){
-        this.authenticated = false;
-      }
-    });
+        console.log('Keycloak event:', event.type);
+        console.log('Keycloak authenticated:', this.keycloak.authenticated);
+
+        switch (event.type) {
+          case KeycloakEventType.Ready:
+          case KeycloakEventType.AuthSuccess:
+          case KeycloakEventType.AuthRefreshSuccess:
+          case KeycloakEventType.AuthLogout:
+            this.authenticated.set(this.keycloak.authenticated === true);
+            break;
+        }
+      });
   }
 
+
   login(){
-    this.keycloak.login();
+    this.keycloak.login(); 
   }
 
   register(){

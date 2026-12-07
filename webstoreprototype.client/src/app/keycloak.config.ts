@@ -3,7 +3,7 @@ import { provideKeycloak, withAutoRefreshToken, AutoRefreshTokenService, UserAct
 export const provideKeycloakAngular = () =>
   provideKeycloak({
     config: {
-      realm: 'WebStoreServerRealm', 
+      realm: 'WebMarketplaceRealm', 
       url: 'http://localhost:8080',
       clientId: 'angular-client'
     },

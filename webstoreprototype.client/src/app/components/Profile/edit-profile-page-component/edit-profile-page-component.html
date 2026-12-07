@@ -1,0 +1,67 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+    <div class="container-fluid py-4">
+        <div class="d-flex flex-row mb-4 ms-4 justify-content-start">
+            <h2 class="h2">Your profile</h2>
+        </div>
+
+        <div class="row mb-4 ms-lg-4 ms-md-0">
+            <label class="form-label">Username</label>
+            <div class="col-lg-5 col-md-7">
+                <input class="form-control" type="text" formControlName="username"/> 
+            </div>
+            <div class="col-lg-3 col-md-4 ms-auto me-4 d-none d-md-block">
+                <app-profile-change-password-component></app-profile-change-password-component>
+            </div>
+        </div>
+        <div class="row mb-4 ms-lg-4 ms-md-0">
+            <label class="form-label">Email</label>
+            <div class="col-lg-5 col-md-7">
+                <input class="form-control" type="text" formControlName="email"/>
+            </div>
+            <div class="col-lg-3 col-md-4 ms-auto me-4 d-none d-md-block">
+                <app-profile-change-email-component></app-profile-change-email-component>
+            </div>
+        </div>
+        <div class="row mb-4 ms-lg-4 ms-md-0">
+            <div class="col-lg-5 col-md-12">
+                <label class="form-label">First Name</label> 
+                <input class="form-control" type="text" formControlName="firstName"/> 
+            </div>
+        </div>
+        <div class="row mb-4 ms-lg-4 ms-md-0">
+            <div class="col-lg-5 col-md-12">
+                <label class="form-label">Second Name</label>
+                <input class="form-control" type="text" formControlName="secondName"/>
+            </div>
+        </div> 
+        <div class="row mb-4 ms-lg-4 ms-md-0">
+            <div class="col-lg-5 col-md-12">
+                <label class="form-label">Third Name</label> 
+                <input class="form-control" type="text" formControlName="thirdName"/> 
+            </div>
+        </div>
+        <div class="row mb-4 ms-lg-4 ms-md-0">
+            <div class="col-lg-5 col-md-12">
+                <label class="form-label">Phone Number</label>
+                <input class="form-control" type="text" formControlName="phoneNumber" />
+            </div>
+        </div>
+   
+        <div class="row d-block d-md-none mb-4">
+            <div class="col">
+                <app-profile-change-password-component></app-profile-change-password-component>
+            </div>
+        </div>
+        <div class="row d-block d-md-none mb-4">
+            <div class="col">
+                <app-profile-change-email-component></app-profile-change-email-component>
+            </div>
+        </div>
+
+        <div class="row ms-lg-4 ms-md-0">
+            <div class="col-lg-5 col-md-12 ">
+                <button class="btn btn-primary fw-bold w-100" type="submit">Save</button>
+            </div>
+        </div>
+    </div>
+</form>

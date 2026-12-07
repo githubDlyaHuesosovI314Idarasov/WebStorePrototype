@@ -78,7 +78,7 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "proxyConfig": "src/proxy.conf.js",
+            "proxyConfig": "src/proxy.conf.cjs",
             "port": 4200
           }
         },

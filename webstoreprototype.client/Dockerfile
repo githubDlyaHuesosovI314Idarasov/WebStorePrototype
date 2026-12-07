@@ -10,7 +10,7 @@ ARG NODE_VERSION=26.5.0
 
 ################################################################################
 # Use node image for base image for all stages.
-FROM node:${NODE_VERSION}-alpine as deps
+FROM node:${NODE_VERSION}-alpine AS deps
 
 # Set working directory for all build stages.
 WORKDIR /usr/src/app
@@ -21,7 +21,7 @@ RUN --mount=type=bind,source=package.json,target=package.json \
 
 ################################################################################
 # Create a stage for installing production dependecies.
-FROM deps as build
+FROM deps AS build
 WORKDIR /usr/src/app
 # Download dependencies as a separate step to take advantage of Docker's caching.
 # Leverage a cache mount to /root/.npm to speed up subsequent builds.
@@ -37,10 +37,8 @@ RUN npm run build
 ################################################################################
 # Create a new stage to run the application with minimal runtime dependencies
 # where the necessary files are copied from the build stage.
-FROM nginx:alpine as final
+FROM nginx:alpine AS final
 
-# Use production node environment by default.
-ENV NODE_ENV production
 
 # Copy the production dependencies from the deps stage and also
 # the built application from the build stage into the image.

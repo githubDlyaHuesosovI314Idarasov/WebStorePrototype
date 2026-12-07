@@ -1,19 +1,23 @@
 ﻿using MediatR;
-using System.Security.Claims;
+using WebStorePrototype.Server.Models.Keycloak;
+using WebStorePrototype.Server.Services.Base;
 
 
 namespace WebStorePrototype.Server.Features.Keycloak.Queries
 {
-    public record GetUserClaims() : IRequest<IEnumerable<Claim>>;
+    public record GetUserQuery(String userId) : IRequest<KeycloakUser?>;
 
-    public class GetUserClaimHandler
+    public class GetUserHandler : IRequestHandler<GetUserQuery, KeycloakUser?>
     {
-        private HttpContext _httpContext;
-        public GetUserClaimHandler(HttpContext httpContext) 
+        private readonly IKeycloakUserService _service;
+        public GetUserHandler(IKeycloakUserService service) 
         {
-            _httpContext = httpContext;
+            _service = service;
         }
 
-
+        public async Task<KeycloakUser?> Handle(GetUserQuery request, CancellationToken cancellationToken)
+        {
+            return await _service.GetUserAsync(request.userId, cancellationToken);
+        }
     } 
 }

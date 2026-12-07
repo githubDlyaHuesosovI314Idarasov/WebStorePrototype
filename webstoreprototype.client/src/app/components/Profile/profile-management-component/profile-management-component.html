@@ -18,12 +18,18 @@
                 <input class="btn-check" type="radio" name="vbtn-radio" routerLink="reviews" id="vbtn-radio4" autocomplete="off"/>
                 <label class="btn btn-outline-primary flex-grow-1 py-3" for="vbtn-radio4"><fa-icon [icon]="faStar"/> Reviews</label> 
             </li>
-            <li class="list-group-item d-flex border-0">
-                <a href="/userStore">
-                    <label class="btn btn-outline-primary flex-grow-1 py-3"><fa-icon [icon]="faStore"/>Your store</label>
-                </a>
-            </li>
-
+            @if(!IsSeller()){
+                <li class="list-group-item d-flex border-0">
+                    <button></button>
+                </li>
+            }
+            @else {
+                <li class="list-group-item d-flex border-0">
+                    <a href="/userStore">
+                        <label class="btn btn-outline-primary flex-grow-1 py-3"><fa-icon [icon]="faStore"/>Your store</label>
+                    </a>
+                </li>
+            }
             <li class="list-group-item d-flex border-0">
                 <button class="btn btn-outline-danger flex-grow-1" (click)="logout()"><fa-icon [icon]="faRightFromBracket"></fa-icon> Logout</button>
             </li>

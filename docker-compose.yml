@@ -11,7 +11,15 @@ services:
       - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__Postgres=Host=db;Database=${DATABASE_DEV};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - ConnectionStrings__Redis=redis:6379
+      - AngularClient__BaseUrl=${ANGULAR_CLIENT_BASE_URL}
       - RabbitMQ__Host=rabbitmq
+      - Keycloak__BaseUrl=${KEYCLOAK_BASE_URL}
+      - Keycloak__MetadataAddress=${KEYCLOAK_METADATA_ADDRESS}
+      - Keycloak__Issuer=${KEYCLOAK_ISSUER}
+      - Keycloak__Realm=${KEYCLOAK_REALM}
+      - Keycloak__ClientId=${KEYCLOAK_CLIENT_ID}
+      - Keycloak__ClientSecret=${KEYCLOAK_CLIENT_SECRET}
+      - Verification__HmacKey=${VERIFICATION_HMAC_KEY}
     networks:
       - app-network
       - internal-network
@@ -45,7 +53,7 @@ services:
         POSTGRES_USER: ${POSTGRES_USER}
         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
       - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     ports:
       -  "5430:5432"
@@ -74,22 +82,19 @@ services:
     build:
       context: .
       dockerfile: keycloak/Dockerfile
-    command: start
+    command: start --import-realm
     environment:
       KC_HOSTNAME: ${KEYCLOAK_HOSTNAME}
-      KC_HOSTNAME_PORT: 8080
-      KC_HOSTNAME_STRICT_BACKCHANNEL: false
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: true
       KC_HTTP_ENABLED: true
-      KC_HOSTNAME_STRICT_HTTPS: false
-      KC_HEALTH_ENABLED: true
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - ./providers:/opt/keycloak/providers/  
+      - ./keycloak/WebMarketplaceRealm-realm.json:/opt/keycloak/data/import/WebMarketplaceRealm-realm.json:ro
     ports:
       - "8080:8080"
     healthcheck:
@@ -131,7 +136,7 @@ services:
     volumes:
       - ./Volumes/rabbitmq:/var/lib/rabbitmq/mnesia/
     ports:
-      - "5672:5672"
+      - "6672:5672"
       - "15672:15672"
     healthcheck:
       test: ["CMD", "rabbitmqctl", "status"]
@@ -140,10 +145,12 @@ services:
       retries: 3
     networks:
       - internal-network
+      - app-network 
 
 volumes:
   postgres_data:
   redis_data:
+  keycloak_data: 
 
 networks:
   app-network:

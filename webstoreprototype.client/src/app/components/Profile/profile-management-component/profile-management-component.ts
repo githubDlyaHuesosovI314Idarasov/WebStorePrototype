@@ -19,6 +19,10 @@ export class ProfileManagementComponent {
   faRightFromBracket = faRightFromBracket;
   faStore = faStore;
 
+  IsSeller() : boolean {
+    return this.keycloak.hasRealmRole('manage-shop');
+  }
+
   logout(){
     this.keycloak.logout();
   }

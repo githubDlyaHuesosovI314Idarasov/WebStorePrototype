@@ -1,21 +1,13 @@
-﻿using MassTransit.Configuration;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Linq;
+﻿using Microsoft.Extensions.Options;
 using System.Net;
-using System.Net.Http.Headers;
-using System.Security.Claims;
-using System.Text.Json.Nodes;
 using WebStorePrototype.Server.Models.Keycloak;
 using WebStorePrototype.Server.Models.Keycloak.RequestBody;
-using WebStorePrototype.Server.Models.Response;
 using WebStorePrototype.Server.Services.API.Keycloak;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static System.Net.WebRequestMethods;
+using WebStorePrototype.Server.Services.Base;
 
 namespace WebStorePrototype.Server.Services.Keycloak
 {
-    public class KeycloakUserService
+    public class KeycloakUserService : IKeycloakUserService 
     {
         private readonly IKeycloakAdminAPI _api;
         private readonly String _realm;
@@ -25,66 +17,26 @@ namespace WebStorePrototype.Server.Services.Keycloak
             _api = api;
             _realm = keycloakConfiguration.Value.Realm;
         }
+
         public async Task<KeycloakUser?> GetUserAsync(String userId, CancellationToken ct = default)
         {
             using var resp = await _api.GetUserAsync(_realm, userId, ct);
             if (resp.StatusCode == HttpStatusCode.NotFound) return null;
             await resp.EnsureSuccessStatusCodeAsync();
 
-            JsonNode user = resp.Content!;
-
-            return MapUser(user);
-
+            return resp.Content;
         }
 
-        public async Task UpdateUserAsync(String userId , KeycloakUserUpdate update, CancellationToken ct = default)
+        public async Task UpdateUserAsync(String userId, UpdateProfileRequest request, CancellationToken ct = default)
         {
-            using var getResp = await _api.GetUserAsync(_realm, userId, ct);
-            await getResp.EnsureSuccessStatusCodeAsync();
-            var user = getResp.Content!;
-
-            MapUpdateUser(user, update);
-
-            var oldEmail = user["email"]?.GetValue<string>();
-            if (!String.Equals(oldEmail, update.Email, StringComparison.OrdinalIgnoreCase))
-                user["emailVerified"] = false;
-
-            using var putResp = await _api.UpdateUserAsync(_realm, userId, user, ct);
+            using var putResp = await _api.UpdateUserAsync(_realm, userId, request, ct);
             if (putResp.StatusCode == HttpStatusCode.Conflict)
                 throw new KeycloakEmailConflictException();
-            // putResp.EnsureSuccessStatusCode();
+            if (!putResp.IsSuccessStatusCode)
+                throw putResp.Error;
         }
 
-        public class KeycloakEmailConflictException : Exception { }
-
-        private KeycloakUser MapUser(JsonNode user) 
-        {
-            return new KeycloakUser
-            {
-                Username = user["username"]?.GetValue<String>() ?? "",
-                Email = user["email"]?.GetValue<String>(),
-                FirstName = user["firstName"]?.GetValue<String>(),
-                SecondName = user["lastName"]?.GetValue<String>(),
-                ThirdName = user["attributes"]?["third_name"]?.AsArray().FirstOrDefault()?.GetValue<String>(),
-                PhoneNumber = user["attributes"]?["phone_number"]?.AsArray().FirstOrDefault()?.GetValue<String>()
-            };
-        }
-
-        private JsonNode MapUpdateUser(JsonNode user, KeycloakUserUpdate update)
-        {
-            user["email"] = update.Email;
-            user["firstName"] = update.FirstName;
-            user["lastName"] = update.LastName;
-
-            if (user["attributes"] is not JsonObject attrs)
-            {
-                attrs = new JsonObject();
-                user["attributes"] = attrs;
-            }
-            attrs["third_name"] = new JsonArray(update.ThirdName ?? "");
-            attrs["phone_number"] = new JsonArray(update.PhoneNumber ?? "");
-            return user;
-        }
+        private class KeycloakEmailConflictException : Exception { }
 
     }
 }

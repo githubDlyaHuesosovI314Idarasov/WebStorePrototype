@@ -1,11 +1,8 @@
-using FluentValidation;
 using Keycloak.AuthServices.Authorization;
 using MassTransit;
 using MediatR;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
-using Microsoft.IdentityModel.Tokens;
 using Redis.OM;
 using Serilog;
 using Serilog.Events;
@@ -13,7 +10,6 @@ using StackExchange.Redis;
 using System.Text.Json;
 using WebStorePrototype.Server.Extensions;
 using WebStorePrototype.Server.Features.Behaviors;
-using WebStorePrototype.Server.Models.Keycloak;
 using WebStorePrototype.Server.Models.Mapping;
 using WebStorePrototype.Server.Models.Settings;
 
@@ -48,7 +44,7 @@ try
     });
 
     builder.Services.AddSignalR();
-    builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+    builder.Services.AddValidationBehavior();
     builder.Services.AddSwaggerGen();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddMemoryCache();
@@ -82,6 +78,15 @@ try
     builder.Services.AddLiqPayApiServices(builder.Configuration);
     builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
     builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+    builder.Services.AddCors(opts => {
+        opts.AddPolicy("AngularClient", policy =>
+        {
+            policy.WithOrigins(builder.Configuration["AngularClient:BaseUrl"]!)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        });
+    });
 
     var rabbitMqSettings = builder.Configuration.GetSection("RabbitMQ").Get<RabbitMQSettings>()!;
 
@@ -146,6 +151,8 @@ try
         app.UseExceptionHandler("/error");
     }
 
+    app.UseRouting();
+    app.UseCors("AngularClient");
     app.UseHttpsRedirection();
 
     app.UseAuthentication();

@@ -74,6 +74,8 @@ try
     builder.Services.AddKeycloakAPIServices(builder.Configuration);
     builder.Services.AddGeocodingAPIServices(builder.Configuration);
     builder.Services.AddRedisService(builder.Configuration);   
+    builder.Services.AddVerificationServices(builder.Configuration, builder.Environment);
+    builder.Services.AddPhoneRateLimiting();
     builder.Services.AddCRMServices(builder.Configuration);
     builder.Services.AddLiqPayApiServices(builder.Configuration);
     builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
@@ -93,6 +95,19 @@ try
     builder.Services.AddMassTransit(config =>
     {
         config.AddConsumers(typeof(Program).Assembly);
+
+        // Bounded retries for email only. SMS delivery is not idempotent and is never retried.
+        config.AddConfigureEndpointsCallback((context, name, cfg) =>
+        {
+            if (name.Contains("email", StringComparison.OrdinalIgnoreCase))
+            {
+                cfg.UseMessageRetry(retry => retry.Exponential(
+                    retryLimit: 3,
+                    minInterval: TimeSpan.FromSeconds(1),
+                    maxInterval: TimeSpan.FromSeconds(10),
+                    intervalDelta: TimeSpan.FromSeconds(2)));
+            }
+        });
 
         config.UsingRabbitMq((context, cfg) =>
         {
@@ -118,7 +133,6 @@ try
     builder.Services.AddSignalR();
 
 
-    if (builder.Environment.IsDevelopment())
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddExternalWebStoreDBLocalContext(builder.Configuration);  // for local development dbs
@@ -153,6 +167,7 @@ try
 
     app.UseRouting();
     app.UseCors("AngularClient");
+    app.UseRateLimiter();
     app.UseHttpsRedirection();
 
     app.UseAuthentication();

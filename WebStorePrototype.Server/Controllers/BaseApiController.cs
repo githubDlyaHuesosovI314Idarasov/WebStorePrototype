@@ -9,31 +9,26 @@ namespace WebStorePrototype.Server.Controllers
     {
         protected IActionResult HandleResult(Result result)
         {
-            if(result.IsSuccess)
+            if (result.IsSuccess)
             {
                 return Ok();
             }
-            
-            var statusCode = result.Error?.Code switch
+
+            var code = result.Error?.Code ?? "UNKNOWN";
+            var statusCode = code switch
             {
-                "INVALID_REQUEST" => StatusCodes.Status400BadRequest,
-                "INVALID_EMAIL" => StatusCodes.Status400BadRequest,
-                "INVALID_CURRENT_EMAIL" => StatusCodes.Status400BadRequest,
-                "INVALID_CODE" => StatusCodes.Status400BadRequest,
-                "INVALID_PHONE_NUMBER" => StatusCodes.Status400BadRequest,
-                "EMAIL_ALREADY_EXISTS" => StatusCodes.Status409Conflict,
-                "INVALID_CURRENT_PASSWORD" => StatusCodes.Status400BadRequest,
-                "CHANGE_PASSWORD_FAILED" => StatusCodes.Status400BadRequest,
-                "DAILY_LIMIT_EXCEEDED" => StatusCodes.Status429TooManyRequests,
-                "EMAIL_CHANGE_FAILED" => StatusCodes.Status400BadRequest,
+                "REAUTH_REQUIRED" => StatusCodes.Status403Forbidden,
                 "USER_UNAVAILABLE" => StatusCodes.Status404NotFound,
-                "TOO_MANY_REQUESTS" => StatusCodes.Status429TooManyRequests,
-                "TOO_MANY_ATTEMPTS" => StatusCodes.Status429TooManyRequests,
-                "INVALID" => StatusCodes.Status404NotFound,
-                _ => StatusCodes.Status500InternalServerError
+                "DAILY_LIMIT_EXCEEDED" => StatusCodes.Status429TooManyRequests,
+                _ when code.StartsWith("TOO_MANY_", StringComparison.Ordinal) => StatusCodes.Status429TooManyRequests,
+                _ when code.EndsWith("_IN_USE", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
+                "EMAIL_ALREADY_EXISTS" => StatusCodes.Status409Conflict,
+                _ when code.StartsWith("INVALID_", StringComparison.Ordinal) => StatusCodes.Status400BadRequest,
+                _ when code.StartsWith("SAME_", StringComparison.Ordinal) => StatusCodes.Status400BadRequest,
+                _ => StatusCodes.Status400BadRequest
             };
 
-            return Problem(statusCode: statusCode, title: result.Error?.Code, detail: result.Error?.Message);
+            return Problem(statusCode: statusCode, title: code, detail: result.Error?.Message);
         }
     }
 }

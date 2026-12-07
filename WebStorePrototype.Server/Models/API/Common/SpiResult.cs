@@ -6,7 +6,7 @@ namespace WebStorePrototype.Server.Models.API.Common
 {
     internal static class SpiResult
     {
-        private static readonly JsonSerializerOptions jsonOptions = new()
+        private static readonly JsonSerializerOptions JsonOptions = new()
         {
             PropertyNameCaseInsensitive = true
         };
@@ -18,22 +18,25 @@ namespace WebStorePrototype.Server.Models.API.Common
                 return Result.Success();
             }
 
+            var statusCode = response.StatusCode is { } status ? (Int32)status : 0;
+
             KeycloakSpiResponse? body = null;
             if (response.Error is ApiException ex && !String.IsNullOrWhiteSpace(ex.Content))
             {
                 try
                 {
-                    body = JsonSerializer.Deserialize<KeycloakSpiResponse>(ex.Content, jsonOptions);
+                    body = JsonSerializer.Deserialize<KeycloakSpiResponse>(ex.Content, JsonOptions);
                 }
-                catch(JsonException jsonException)
+                catch (JsonException)
                 {
-                    Console.WriteLine($"Message: {jsonException.Message}");
+                    logger.LogWarning("Keycloak SPI returned a non-JSON error body. StatusCode: {StatusCode}", statusCode);
                 }
             }
 
-            logger.LogWarning($"Keycloak SPI call failed. StatusCode: {(Int32) response.StatusCode!}, ErrorCode {body?.Code}");
+            logger.LogWarning("Keycloak SPI call failed. StatusCode: {StatusCode}, ErrorCode: {ErrorCode}",
+                statusCode, body?.Code);
+
             return Result.Failure(new Error(body?.Code ?? fallbackCode, body?.Message ?? "Operation failed."));
         }
-
     }
 }

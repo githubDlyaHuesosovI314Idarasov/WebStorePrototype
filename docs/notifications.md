@@ -96,6 +96,7 @@ docker compose logs -f webstoreprototype.server
 3. Добавить домен: **Domains → Add Domain**, указать домен и прописать DNS-записи
    (SPF, DKIM), которые покажет Resend, затем дождаться статуса **Verified**.
    Без проверенного домена Resend не отправит письмо произвольному получателю.
+   Подробная настройка DNS — в подразделе ниже.
 4. Пока домена нет, можно тестировать с адреса `onboarding@resend.dev`, но только
    **на email, привязанный к аккаунту Resend**. На чужие адреса придёт `403`.
 5. Заполнить `.env`:
@@ -120,6 +121,63 @@ docker compose logs -f webstoreprototype.server
 **Emails** дашборда Resend — запись о письме. В Development при пустом `Mode`
 и заданном `RESEND_API_KEY` письмо сначала попадёт в outbox, затем уйдёт в Resend;
 сбой Resend не скроет письмо из outbox.
+
+### DNS для Resend: Cloudflare и другие регистраторы
+
+Главное правило: значения записей берутся **из Resend → Domains → ваш домен → Records**,
+а не из примеров. Они зависят от региона и аккаунта.
+
+- Resend для отправки использует поддомен `send.<домен>` (Return-Path для отчётов
+  о bounce/complaint) и `resend._domainkey.<домен>` (DKIM). Корневые MX-записи
+  (`example.com MX ...`) трогать не нужно: они отвечают за входящую почту.
+- Для доменов, созданных после августа 2026, Resend может выдать **CNAME** вместо пары
+  MX+TXT. Всегда добавляйте ровно те типы, которые показывает дашборд.
+- TTL — `Auto` (Cloudflare) или `3600`, если регистратор требует число.
+- Имя записи в Cloudflare указывается **без зоны**: для домена `notifications.example.com`
+  записи `send.notifications.example.com` и `resend._domainkey.notifications.example.com`
+  вводятся как `send.notifications` и `resend._domainkey.notifications`.
+  Если вставить полное имя, Cloudflare добавит зону второй раз.
+- CNAME нельзя включать в проксирование Cloudflare (**Proxy status → DNS only**,
+  серая тучка), иначе проверка домена не пройдёт. У MX и TXT проксирования нет.
+
+**Cloudflare, вручную:**
+
+1. Открыть **DNS → Records → Add record**.
+2. MX: Type `MX`, Name `send`, Mail Server = Content из Resend,
+   Priority `10` (если 10 занят — `20`/`30`), TTL `Auto`.
+3. TXT SPF: Type `TXT`, Name `send`, Content = значение из Resend,
+   обычно `v=spf1 include:amazonses.com ~all`, TTL `Auto`.
+4. TXT DKIM: Type `TXT`, Name `resend._domainkey`, Content = `p=...` из Resend.
+5. Если Resend показывает CNAME: Type `CNAME`, Name как в дашборде,
+   Target = значение из Resend, **Proxy status: DNS only**.
+6. Не создавать второй SPF на том же имени. Если SPF уже есть на корне
+   (`example.com TXT v=spf1 ...`), его не трогаем: SPF Resend живёт на `send`.
+7. После верификации добавить DMARC: Type `TXT`, Name `_dmarc`,
+   Content `v=DMARC1; p=none; rua=mailto:dmarc@example.com;`.
+   Когда убедитесь, что письма проходят, можно ужесточить до `quarantine`/`reject`.
+
+**Другие регистраторы** (Namecheap, GoDaddy, Route 53, IONOS и т.п.) используют те же
+поля, отличаются только названия:
+
+| Поле Resend | Cloudflare | Namecheap | Route 53 |
+|---|---|---|---|
+| Type | Type | Type | Record type |
+| Name | Name (без зоны) | Host (без зоны) | Record name (полное, с точкой) |
+| Content | Content | Value | Value (TXT в кавычках) |
+| Priority | Priority | Priority (отдельное поле) | в значении MX |
+| TTL | Auto | Automatic | 300/3600 |
+
+**Проверка и типовые ошибки:**
+
+- Подождать 15–30 минут; статус домена в Resend должен стать **Verified**.
+- Проверить публикацию записей: https://dns.email/ (или `nslookup -type=TXT ...`).
+- Через 72 часа без результата — **Restart verification** в Resend.
+- `403 domain mismatch` — `EMAIL_FROM` не на том домене, который проверен
+  (проверяли `notifications.example.com`, а шлёте с `@example.com`).
+- Домен не верифицируется — чаще всего полное имя в поле Name, включённый proxy
+  у CNAME или опечатка в DKIM.
+- `403` при отправке на чужой адрес с `onboarding@resend.dev` — это ограничение
+  тестового домена, нужен свой проверенный домен.
 
 Контракт Resend, который использует шлюз:
 

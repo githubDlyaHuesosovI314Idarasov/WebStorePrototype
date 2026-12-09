@@ -59,6 +59,12 @@ namespace WebStorePrototype.Server.Extensions
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             });
 
+            services.AddHttpClient("resend", (serviceProvider, client) =>
+            {
+                var options = serviceProvider.GetRequiredService<IOptions<EmailOptions>>().Value;
+                client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+            });
+
             services.AddHttpClient("twilio", (serviceProvider, client) =>
             {
                 var options = serviceProvider.GetRequiredService<IOptions<SmsOptions>>().Value;
@@ -77,8 +83,7 @@ namespace WebStorePrototype.Server.Extensions
 
         private static void AddEmailGateway(IServiceCollection services, EmailOptions options, IHostEnvironment environment)
         {
-            var mode = ResolveMode(options.Mode, environment, options.HasHttpEndpoint,
-                EmailOptions.FakeMode, EmailOptions.HttpMode, EmailOptions.HttpWithOutboxMode, "Email");
+            var mode = ResolveEmailMode(options, environment);
 
             switch (mode)
             {
@@ -95,12 +100,98 @@ namespace WebStorePrototype.Server.Extensions
                     RequireHttpEndpoint(options);
                     services.AddSingleton<FakeEmailGateway>();
                     services.AddSingleton<HttpEmailGateway>();
-                    services.AddSingleton<IEmailGateway, CompositeEmailGateway>();
+                    services.AddSingleton<IEmailGateway>(sp => new CompositeEmailGateway(
+                        sp.GetRequiredService<HttpEmailGateway>(),
+                        sp.GetRequiredService<FakeEmailGateway>(),
+                        sp.GetRequiredService<ILogger<CompositeEmailGateway>>()));
+                    break;
+
+                case EmailOptions.ResendMode:
+                    RequireResend(options);
+                    services.AddSingleton<IEmailGateway, ResendEmailGateway>();
+                    break;
+
+                case EmailOptions.ResendWithOutboxMode:
+                    RequireResend(options);
+                    services.AddSingleton<FakeEmailGateway>();
+                    services.AddSingleton<ResendEmailGateway>();
+                    services.AddSingleton<IEmailGateway>(sp => new CompositeEmailGateway(
+                        sp.GetRequiredService<ResendEmailGateway>(),
+                        sp.GetRequiredService<FakeEmailGateway>(),
+                        sp.GetRequiredService<ILogger<CompositeEmailGateway>>()));
                     break;
 
                 default:
                     throw new InvalidOperationException($"Unknown Email:Mode '{mode}'.");
             }
+        }
+
+        private static String ResolveEmailMode(EmailOptions options, IHostEnvironment environment)
+        {
+            var value = options.Mode?.Trim();
+            if (!String.IsNullOrEmpty(value))
+            {
+                if (value.Equals(EmailOptions.FakeMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!environment.IsDevelopment())
+                    {
+                        throw new InvalidOperationException("Email:Mode=Fake is development-only.");
+                    }
+
+                    return EmailOptions.FakeMode;
+                }
+
+                if (value.Equals(EmailOptions.HttpMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    return EmailOptions.HttpMode;
+                }
+
+                if (value.Equals(EmailOptions.HttpWithOutboxMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!environment.IsDevelopment())
+                    {
+                        throw new InvalidOperationException("Email:Mode=HttpWithOutbox is development-only.");
+                    }
+
+                    return EmailOptions.HttpWithOutboxMode;
+                }
+
+                if (value.Equals(EmailOptions.ResendMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    return EmailOptions.ResendMode;
+                }
+
+                if (value.Equals(EmailOptions.ResendWithOutboxMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!environment.IsDevelopment())
+                    {
+                        throw new InvalidOperationException("Email:Mode=ResendWithOutbox is development-only.");
+                    }
+
+                    return EmailOptions.ResendWithOutboxMode;
+                }
+
+                throw new InvalidOperationException($"Unknown Email:Mode '{value}'.");
+            }
+
+            // Explicit HTTP endpoint wins over Resend, because it is the more specific integration.
+            if (options.HasHttpEndpoint)
+            {
+                return environment.IsDevelopment() ? EmailOptions.HttpWithOutboxMode : EmailOptions.HttpMode;
+            }
+
+            if (options.HasResendCredentials)
+            {
+                return environment.IsDevelopment() ? EmailOptions.ResendWithOutboxMode : EmailOptions.ResendMode;
+            }
+
+            if (environment.IsDevelopment())
+            {
+                return EmailOptions.FakeMode;
+            }
+
+            throw new InvalidOperationException(
+                "Email requires either Email:Endpoint or Email:ResendApiKey outside Development.");
         }
 
         private static void AddSmsGateway(IServiceCollection services, SmsOptions options, IHostEnvironment environment)
@@ -179,6 +270,19 @@ namespace WebStorePrototype.Server.Extensions
                 !Uri.TryCreate(options.Endpoint, UriKind.Absolute, out _))
             {
                 throw new InvalidOperationException("Email:Endpoint must be an absolute URL when Email:Mode uses HTTP.");
+            }
+        }
+
+        private static void RequireResend(EmailOptions options)
+        {
+            if (!options.HasResendCredentials)
+            {
+                throw new InvalidOperationException("Email:Mode requires Email:ResendApiKey and Email:From.");
+            }
+
+            if (!Uri.TryCreate(options.ResendBaseUrl ?? "https://api.resend.com", UriKind.Absolute, out _))
+            {
+                throw new InvalidOperationException("Email:ResendBaseUrl must be an absolute URL.");
             }
         }
 

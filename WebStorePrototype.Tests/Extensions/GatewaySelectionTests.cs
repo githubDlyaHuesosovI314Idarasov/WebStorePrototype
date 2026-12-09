@@ -13,12 +13,24 @@ namespace WebStorePrototype.Tests.Extensions
         private static IConfiguration Configuration(Dictionary<String, String?> values)
             => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
-        private static Dictionary<String, String?> TwilioCredentials() => new()
+        private static Dictionary<String, String?> SmsCredentials() => new()
         {
             ["Sms:AccountSid"] = "ACtest",
             ["Sms:AuthToken"] = "token",
-            ["Sms:FromNumber"] = "+12025550123",
-            ["Email:Endpoint"] = "https://mail.example.com/api/send"
+            ["Sms:FromNumber"] = "+12025550123"
+        };
+
+        private static Dictionary<String, String?> TwilioCredentials()
+        {
+            var settings = SmsCredentials();
+            settings["Email:Endpoint"] = "https://mail.example.com/api/send";
+            return settings;
+        }
+
+        private static Dictionary<String, String?> ResendCredentials() => new()
+        {
+            ["Email:ResendApiKey"] = "re_test",
+            ["Email:From"] = "Acme <onboarding@resend.dev>"
         };
 
         private static ServiceProvider BuildProvider(IConfiguration configuration, String environment)
@@ -90,6 +102,53 @@ namespace WebStorePrototype.Tests.Extensions
                 Configuration(TwilioCredentials()),
                 Environments.Production);
             Assert.Equal("HttpEmailGateway", production.GetRequiredService<IEmailGateway>().GetType().Name);
+        }
+
+        [Fact]
+        public void Development_WithResend_UsesOutboxAndResend()
+        {
+            using var provider = BuildProvider(Configuration(ResendCredentials()), Environments.Development);
+
+            Assert.Equal("CompositeEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
+        }
+
+        [Fact]
+        public void Production_WithResend_UsesResendOnly()
+        {
+            var settings = SmsCredentials();
+            foreach (var pair in ResendCredentials())
+            {
+                settings[pair.Key] = pair.Value;
+            }
+
+            using var provider = BuildProvider(Configuration(settings), Environments.Production);
+
+            Assert.Equal("ResendEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
+        }
+
+        [Fact]
+        public void Production_WithoutAnyEmailProvider_FailsClosed()
+        {
+            var exception = Assert.Throws<InvalidOperationException>(
+                () => BuildProvider(Configuration(SmsCredentials()), Environments.Production));
+
+            Assert.Contains("Email:Endpoint or Email:ResendApiKey", exception.Message);
+        }
+
+        [Fact]
+        public void Production_RejectsResendWithOutbox()
+        {
+            var settings = SmsCredentials();
+            foreach (var pair in ResendCredentials())
+            {
+                settings[pair.Key] = pair.Value;
+            }
+            settings["Email:Mode"] = "ResendWithOutbox";
+
+            var exception = Assert.Throws<InvalidOperationException>(
+                () => BuildProvider(Configuration(settings), Environments.Production));
+
+            Assert.Contains("development-only", exception.Message);
         }
     }
 }

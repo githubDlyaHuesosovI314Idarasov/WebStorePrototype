@@ -30,6 +30,7 @@ services:
       - Email__Mode=${EMAIL_MODE:-}
       - Email__Endpoint=${EMAIL_ENDPOINT:-}
       - Email__ApiKey=${EMAIL_API_KEY:-}
+      - Email__ResendApiKey=${RESEND_API_KEY:-}
       - Email__From=${EMAIL_FROM:-no-reply@webstore.local}
       - Email__TimeoutSeconds=15
       - Sms__Mode=${SMS_MODE:-}

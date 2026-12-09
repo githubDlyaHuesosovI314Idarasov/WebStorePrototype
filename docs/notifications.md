@@ -17,15 +17,22 @@
 | `Fake` | Пишет письмо в outbox `%TEMP%/webstore-dev-outbox/email.log` | только Development |
 | `Http` | `POST {Email:Endpoint}` с JSON `{from,to,subject,body}` и Bearer `Email:ApiKey` | Development и Production |
 | `HttpWithOutbox` | Сначала outbox, затем HTTP; сбой HTTP только логируется | только Development |
+| `Resend` | Отправляет через Resend (`POST https://api.resend.com/emails`, Bearer `Email:ResendApiKey`) | Development и Production |
+| `ResendWithOutbox` | Сначала outbox, затем Resend; сбой Resend только логируется | только Development |
 
 Если `Mode` пустой, режим выбирается автоматически:
 
-- **Development**: есть реальные настройки провайдера → `*WithOutbox`, иначе `Fake`;
-- **вне Development**: всегда реальный режим (`Twilio` / `Http`).
+- **Development**: есть `Email:Endpoint` → `HttpWithOutbox`; иначе есть `Email:ResendApiKey`
+  → `ResendWithOutbox`; иначе `Fake`;
+- **вне Development**: есть `Email:Endpoint` → `Http`; иначе есть `Email:ResendApiKey` → `Resend`.
+
+Явно заданный `Mode` всегда важнее автоопределения. Если заданы и Endpoint, и Resend-ключ,
+при пустом `Mode` выбирается HTTP-режим — он более специфичный.
 
 Вне Development `Fake` и `*WithOutbox` запрещены: приложение не стартует. Если реальный
-провайдер не настроен (нет `Email:Endpoint`, нет `Sms:AccountSid/AuthToken/FromNumber`),
-приложение тоже не стартует — так продакшен не остаётся без доставки кодов.
+провайдер не настроен (нет `Email:Endpoint`, нет `Email:ResendApiKey`, нет
+`Sms:AccountSid/AuthToken/FromNumber`), приложение тоже не стартует — так продакшен
+не остаётся без доставки кодов.
 
 ## 2. Настройки
 
@@ -40,9 +47,11 @@ TWILIO_FROM_NUMBER=  # Sms:FromNumber, E.164, обязательно с '+'
 # Sms:TimeoutSeconds 15
 
 EMAIL_MODE=          # Email:Mode, пусто = авто
-EMAIL_ENDPOINT=      # Email:Endpoint, абсолютный URL
-EMAIL_API_KEY=       # Email:ApiKey, уходит как Bearer
-EMAIL_FROM=no-reply@webstore.local
+EMAIL_ENDPOINT=      # Email:Endpoint, абсолютный URL для режима Http
+EMAIL_API_KEY=       # Email:ApiKey, уходит как Bearer в режиме Http
+RESEND_API_KEY=      # Email:ResendApiKey, ключ вида re_xxxxxxxxx
+EMAIL_FROM=no-reply@webstore.local   # для Resend — адрес на проверенном домене
+# Email:ResendBaseUrl  по умолчанию https://api.resend.com
 ```
 
 Секреты хранятся только в `.env` (он в `.gitignore`) или в менеджере секретов. В репозиторий
@@ -76,14 +85,63 @@ docker compose logs -f webstoreprototype.server
 
 Запрос кода на номер из Verified Caller IDs должен дать SMS, а в логах — строку
 `SMS handed to Twilio.` Без Twilio-настроек в Development код будет лежать в outbox
-(`%TEMP%\webstore-dev-outbox\sms.log`):
+(`%TEMP%\webstore-dev-outbox\sms.log`).
 
-## 4. Ограничения и безопасность
+## 4. Подключение Resend (после регистрации)
+
+1. Зарегистрироваться на https://resend.com (бесплатный тариф: 3 000 писем в месяц,
+   не более 100 в сутки; карта не требуется).
+2. Создать API key: **API Keys → Create API Key**, права на отправку (Sending access).
+   Ключ выглядит как `re_xxxxxxxxx` — это секрет, в чат и репозиторий его не копировать.
+3. Добавить домен: **Domains → Add Domain**, указать домен и прописать DNS-записи
+   (SPF, DKIM), которые покажет Resend, затем дождаться статуса **Verified**.
+   Без проверенного домена Resend не отправит письмо произвольному получателю.
+4. Пока домена нет, можно тестировать с адреса `onboarding@resend.dev`, но только
+   **на email, привязанный к аккаунту Resend**. На чужие адреса придёт `403`.
+5. Заполнить `.env`:
+
+```ini
+EMAIL_MODE=Resend            # или оставить пустым — выберется автоматически
+RESEND_API_KEY=re_xxxxxxxxx
+EMAIL_FROM=WebStore <no-reply@your-domain.com>
+```
+
+`EMAIL_FROM` может содержать имя отправителя: `WebStore <no-reply@your-domain.com>`.
+Адрес должен быть на домене, проверенном в Resend.
+
+6. Перезапустить и проверить:
+
+```bash
+docker compose up -d --build webstoreprototype.server
+docker compose logs -f webstoreprototype.server
+```
+
+В логах после запроса кода/смены телефона будет `Email handed to Resend.`, а в
+**Emails** дашборда Resend — запись о письме. В Development при пустом `Mode`
+и заданном `RESEND_API_KEY` письмо сначала попадёт в outbox, затем уйдёт в Resend;
+сбой Resend не скроет письмо из outbox.
+
+Контракт Resend, который использует шлюз:
+
+```http
+POST https://api.resend.com/emails
+Authorization: Bearer re_xxxxxxxxx
+Content-Type: application/json
+
+{ "from": "WebStore <no-reply@your-domain.com>",
+  "to": ["user@example.com"],
+  "subject": "WebStore: Phone Number Changed",
+  "text": "..." }
+```
+
+## 5. Ограничения и безопасность
 
 - Текст SMS и email содержит код подтверждения, поэтому **тела сообщений не логируются**.
-- `TwilioSmsGateway` при ошибке логирует только HTTP-статус: тело ответа Twilio может
-  содержать номер получателя.
+- `TwilioSmsGateway` и `ResendEmailGateway` при ошибке логируют только HTTP-статус:
+  тело ответа провайдера может содержать номер или адрес получателя.
 - Автоматических повторов отправки нет: повтор кода делает пользователь через эндпоинт
   `request`, иначе можно дважды списать деньги и дважды доставить SMS.
+- Ключ Resend даёт право отправлять письма от вашего домена: при утечке отозвать его
+  в **API Keys** и выпустить новый, затем обновить `.env`.
 - Для продакшена номер отправителя и шаблон сообщения согласуются с правилами страны
   (в некоторых странах нужна регистрация Sender ID).

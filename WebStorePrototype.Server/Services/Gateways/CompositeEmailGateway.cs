@@ -4,11 +4,11 @@ namespace WebStorePrototype.Server.Services.Gateways
 {
     /// <summary>
     /// Development-only combination: every email is written to the local outbox first,
-    /// then sent through the configured HTTP provider. Delivery failures are logged but
+    /// then sent through the configured real provider. Delivery failures are logged but
     /// do not hide the message from the local outbox.
     /// </summary>
     internal sealed class CompositeEmailGateway(
-        HttpEmailGateway real,
+        IEmailGateway real,
         FakeEmailGateway outbox,
         ILogger<CompositeEmailGateway> logger) : IEmailGateway
     {
@@ -22,7 +22,7 @@ namespace WebStorePrototype.Server.Services.Gateways
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
             {
-                logger.LogError(ex, "HTTP email delivery failed; the message remains in the development outbox.");
+                logger.LogError(ex, "Email delivery failed; the message remains in the development outbox.");
             }
         }
     }

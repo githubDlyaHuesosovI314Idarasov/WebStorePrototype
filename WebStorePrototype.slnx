@@ -12,4 +12,5 @@
     <Deploy />
   </Project>
   <Project Path="WebStorePrototype.Server/WebStorePrototype.Server.csproj" />
+  <Project Path="WebStorePrototype.Tests/WebStorePrototype.Tests.csproj" />
 </Solution>

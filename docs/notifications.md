@@ -18,17 +18,21 @@
 `TwilioWithOutbox` в Development и `Twilio` вне его, иначе `Fake` в Development. Вне
 Development `Fake` и `*WithOutbox` запрещены, а без Twilio-настроек приложение не стартует.
 
-**Email** провайдера не выбирает: он всегда один — Brevo. `Email:Mode` и generic-HTTP
-провайдер удалены. Различается только окружение:
+**Email** выбирается через `Email:Mode`. Реальных провайдеров у него один — Brevo;
+generic-HTTP провайдер и `Email:Endpoint` удалены:
 
-| Окружение | Что происходит |
-|---|---|
-| Development | Письмо сначала копируется в outbox `%TEMP%/webstore-dev-outbox/email.log`, затем отправляется через Brevo. Сбой Brevo логируется и не скрывает письмо из outbox |
-| Production | Письмо отправляется только через Brevo, outbox не используется |
+| Режим email | Что делает | Где допустим |
+|---|---|---|
+| `Fake` | Только пишет письмо в outbox `%TEMP%/webstore-dev-outbox/email.log`, никуда не отправляет | только Development |
+| `Brevo` | Отправляет через Brevo (`POST https://api.brevo.com/v3/smtp/email`, заголовок `api-key`); в Development дополнительно копирует письмо в outbox | Development и Production |
 
-Отдельного «fake»-режима для email нет: приложение не стартует без `Email:ApiKey`
-и `Email:From`, в любом окружении. Это осознанное решение — код подтверждения всегда
-уходит реальному получателю, а копия в файле нужна только для удобства разработки.
+Если `Email:Mode` пустой, режим выбирается автоматически: заданы `Email:ApiKey` и
+`Email:From` → `Brevo`; иначе `Fake` в Development и ошибка старта вне его. Явно заданный
+`Mode` важнее автоопределения; `Fake` вне Development запрещён. В режиме `Brevo` без
+ключа и отправителя приложение не стартует — так продакшен не остаётся без доставки кодов.
+
+В Development режим `Brevo` всегда дублирует письмо в outbox: код можно посмотреть в файле,
+даже если Brevo задержал доставку или вернул ошибку (сбой логируется, копия остаётся).
 
 ## 2. Настройки
 
@@ -42,8 +46,9 @@ TWILIO_FROM_NUMBER=  # Sms:FromNumber, E.164, обязательно с '+'
 # Sms:BaseUrl      по умолчанию https://api.twilio.com
 # Sms:TimeoutSeconds 15
 
-EMAIL_API_KEY=       # Email:ApiKey, ключ Brevo вида xkeysib-xxxxxxxxx, обязателен
-EMAIL_FROM=          # Email:From, адрес проверенного отправителя в Brevo, обязателен
+EMAIL_MODE=          # Email:Mode, Fake | Brevo, пусто = авто
+EMAIL_API_KEY=       # Email:ApiKey, ключ Brevo вида xkeysib-xxxxxxxxx (нужен для Mode=Brevo)
+EMAIL_FROM=          # Email:From, адрес проверенного отправителя в Brevo (нужен для Mode=Brevo)
 EMAIL_FROM_NAME=     # Email:FromName, необязательное имя отправителя
 # Email:TimeoutSeconds 15
 ```
@@ -108,14 +113,17 @@ Brevo — самый простой вариант, который позвол�
 4. Заполнить `.env`:
 
 ```ini
+EMAIL_MODE=Brevo
 EMAIL_API_KEY=xkeysib-xxxxxxxxx
 EMAIL_FROM=your-address@gmail.com
 EMAIL_FROM_NAME=WebStore
 ```
 
 `EMAIL_FROM` должен **совпадать с подтверждённым отправителем** в Brevo. Домен в адресе
-принадлежать вам не обязан — проверяется сам ящик. Оба значения обязательны: без них
-сервер не запустится (`Email:ApiKey ... Email:From ... are required`).
+принадлежать вам не обязан — проверяется сам ящик. Для `EMAIL_MODE=Brevo` оба значения
+обязательны: без них сервер не запустится
+(`Email:Mode=Brevo requires Email:ApiKey and Email:From ...`). Без ключа в Development
+можно оставить `EMAIL_MODE=Fake` и смотреть коды в outbox-файле.
 
 5. Перезапустить и проверить:
 
@@ -126,7 +134,7 @@ docker compose logs -f webstoreprototype.server
 
 В логах после запроса кода/смены телефона будет `Email handed to Brevo.`, а письмо —
 в **Transactional → Logs** дашборда Brevo. В Development рядом появится строка
-`Email copied to the development outbox.` — копия письма с кодом лежит в
+`Email written to the development outbox.` — копия письма с кодом лежит в
 `%TEMP%\webstore-dev-outbox\email.log`, поэтому код можно посмотреть, даже если Brevo
 задержал доставку.
 

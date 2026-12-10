@@ -16,26 +16,20 @@ namespace WebStorePrototype.Server.Services.Gateways
         IOptions<EmailOptions> options,
         ILogger<BrevoEmailGateway> logger) : IEmailGateway
     {
+        private const String Endpoint = "https://api.brevo.com/v3/smtp/email";
+
         public async Task SendAsync(String to, String subject, String body, CancellationToken ct)
         {
             var settings = options.Value;
-            if (String.IsNullOrWhiteSpace(settings.BrevoApiKey))
+            if (String.IsNullOrWhiteSpace(settings.ApiKey) || String.IsNullOrWhiteSpace(settings.From))
             {
-                throw new InvalidOperationException("Email:BrevoApiKey is required for the Brevo gateway.");
+                throw new InvalidOperationException("Email:ApiKey and Email:From are required.");
             }
 
             var (fromName, fromAddress) = SplitFrom(settings.From, settings.FromName);
-            if (String.IsNullOrWhiteSpace(fromAddress) || !fromAddress.Contains('@'))
-            {
-                throw new InvalidOperationException("Email:From must be an email address for the Brevo gateway.");
-            }
-
-            var baseUrl = String.IsNullOrWhiteSpace(settings.BrevoBaseUrl)
-                ? "https://api.brevo.com"
-                : settings.BrevoBaseUrl.TrimEnd('/');
 
             using var client = httpClientFactory.CreateClient("brevo");
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v3/smtp/email")
+            using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
             {
                 Content = JsonContent.Create(new BrevoPayload(
                     new BrevoSender(fromAddress, fromName),
@@ -43,7 +37,7 @@ namespace WebStorePrototype.Server.Services.Gateways
                     subject,
                     body))
             };
-            request.Headers.TryAddWithoutValidation("api-key", settings.BrevoApiKey);
+            request.Headers.TryAddWithoutValidation("api-key", settings.ApiKey);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
             using var response = await client.SendAsync(request, ct);
@@ -59,11 +53,11 @@ namespace WebStorePrototype.Server.Services.Gateways
 
         /// <summary>
         /// Accepts both "Name &lt;address@example.com&gt;" and a bare address with a separate
-        /// display name, so the same Email:From value works for every gateway.
+        /// display name, so a single Email:From value covers both notations.
         /// </summary>
         private static (String? Name, String Address) SplitFrom(String from, String? fallbackName)
         {
-            var value = from?.Trim() ?? String.Empty;
+            var value = from.Trim();
             var open = value.LastIndexOf('<');
             var close = value.LastIndexOf('>');
             if (open >= 0 && close > open)

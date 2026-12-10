@@ -13,24 +13,26 @@ namespace WebStorePrototype.Tests.Extensions
         private static IConfiguration Configuration(Dictionary<String, String?> values)
             => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
-        private static Dictionary<String, String?> SmsCredentials() => new()
+        private static Dictionary<String, String?> EmailCredentials() => new()
+        {
+            ["Email:ApiKey"] = "xkeysib-test",
+            ["Email:From"] = "WebStore <no-reply@example.com>"
+        };
+
+        private static Dictionary<String, String?> SmsCredentials()
+        {
+            var settings = EmailCredentials();
+            settings["Sms:AccountSid"] = "ACtest";
+            settings["Sms:AuthToken"] = "token";
+            settings["Sms:FromNumber"] = "+12025550123";
+            return settings;
+        }
+
+        private static Dictionary<String, String?> SmsOnly() => new()
         {
             ["Sms:AccountSid"] = "ACtest",
             ["Sms:AuthToken"] = "token",
             ["Sms:FromNumber"] = "+12025550123"
-        };
-
-        private static Dictionary<String, String?> TwilioCredentials()
-        {
-            var settings = SmsCredentials();
-            settings["Email:Endpoint"] = "https://mail.example.com/api/send";
-            return settings;
-        }
-
-        private static Dictionary<String, String?> BrevoCredentials() => new()
-        {
-            ["Email:BrevoApiKey"] = "xkeysib-test",
-            ["Email:From"] = "WebStore <no-reply@example.com>"
         };
 
         private static ServiceProvider BuildProvider(IConfiguration configuration, String environment)
@@ -44,7 +46,7 @@ namespace WebStorePrototype.Tests.Extensions
         [Fact]
         public void Development_WithoutTwilio_FallsBackToOutbox()
         {
-            using var provider = BuildProvider(Configuration(new()), Environments.Development);
+            using var provider = BuildProvider(Configuration(EmailCredentials()), Environments.Development);
 
             Assert.Equal("FakeSmsGateway", provider.GetRequiredService<ISmsGateway>().GetType().Name);
         }
@@ -52,7 +54,7 @@ namespace WebStorePrototype.Tests.Extensions
         [Fact]
         public void Development_WithTwilio_UsesOutboxAndTwilio()
         {
-            using var provider = BuildProvider(Configuration(TwilioCredentials()), Environments.Development);
+            using var provider = BuildProvider(Configuration(SmsCredentials()), Environments.Development);
 
             Assert.Equal("CompositeSmsGateway", provider.GetRequiredService<ISmsGateway>().GetType().Name);
         }
@@ -60,7 +62,7 @@ namespace WebStorePrototype.Tests.Extensions
         [Fact]
         public void Production_WithTwilio_UsesTwilioOnly()
         {
-            using var provider = BuildProvider(Configuration(TwilioCredentials()), Environments.Production);
+            using var provider = BuildProvider(Configuration(SmsCredentials()), Environments.Production);
 
             Assert.Equal("TwilioSmsGateway", provider.GetRequiredService<ISmsGateway>().GetType().Name);
         }
@@ -68,9 +70,8 @@ namespace WebStorePrototype.Tests.Extensions
         [Fact]
         public void Production_WithoutTwilio_FailsClosed()
         {
-            var exception = Assert.Throws<InvalidOperationException>(() => BuildProvider(
-                Configuration(new() { ["Email:Endpoint"] = "https://mail.example.com/api/send" }),
-                Environments.Production));
+            var exception = Assert.Throws<InvalidOperationException>(
+                () => BuildProvider(Configuration(EmailCredentials()), Environments.Production));
 
             Assert.Contains("Sms:Mode requires", exception.Message);
         }
@@ -78,7 +79,7 @@ namespace WebStorePrototype.Tests.Extensions
         [Fact]
         public void Production_RejectsFakeSms()
         {
-            var settings = TwilioCredentials();
+            var settings = SmsCredentials();
             settings["Sms:Mode"] = "Fake";
 
             var exception = Assert.Throws<InvalidOperationException>(
@@ -88,67 +89,40 @@ namespace WebStorePrototype.Tests.Extensions
         }
 
         [Fact]
-        public void Email_UsesOutboxWithoutEndpoint_AndHttpWithEndpoint()
+        public void Development_SendsThroughBrevoAndKeepsAnOutboxCopy()
         {
-            using var devOutbox = BuildProvider(Configuration(new()), Environments.Development);
-            Assert.Equal("FakeEmailGateway", devOutbox.GetRequiredService<IEmailGateway>().GetType().Name);
-
-            using var devComposite = BuildProvider(
-                Configuration(new() { ["Email:Endpoint"] = "https://mail.example.com/api/send" }),
-                Environments.Development);
-            Assert.Equal("CompositeEmailGateway", devComposite.GetRequiredService<IEmailGateway>().GetType().Name);
-
-            using var production = BuildProvider(
-                Configuration(TwilioCredentials()),
-                Environments.Production);
-            Assert.Equal("HttpEmailGateway", production.GetRequiredService<IEmailGateway>().GetType().Name);
-        }
-
-        [Fact]
-        public void Development_WithBrevo_UsesOutboxAndBrevo()
-        {
-            using var provider = BuildProvider(Configuration(BrevoCredentials()), Environments.Development);
+            using var provider = BuildProvider(Configuration(EmailCredentials()), Environments.Development);
 
             Assert.Equal("CompositeEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
         }
 
         [Fact]
-        public void Production_WithBrevo_UsesBrevoOnly()
+        public void Production_SendsThroughBrevoOnly()
         {
-            var settings = SmsCredentials();
-            foreach (var pair in BrevoCredentials())
-            {
-                settings[pair.Key] = pair.Value;
-            }
-
-            using var provider = BuildProvider(Configuration(settings), Environments.Production);
+            using var provider = BuildProvider(Configuration(SmsCredentials()), Environments.Production);
 
             Assert.Equal("BrevoEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
         }
 
         [Fact]
-        public void Production_WithoutAnyEmailProvider_FailsClosed()
+        public void MissingEmailCredentials_FailsClosed()
         {
             var exception = Assert.Throws<InvalidOperationException>(
-                () => BuildProvider(Configuration(SmsCredentials()), Environments.Production));
+                () => BuildProvider(Configuration(SmsOnly()), Environments.Development));
 
-            Assert.Contains("Email:Endpoint or Email:BrevoApiKey", exception.Message);
+            Assert.Contains("Email:ApiKey", exception.Message);
         }
 
         [Fact]
-        public void Production_RejectsBrevoWithOutbox()
+        public void IncompleteEmailSender_FailsClosed()
         {
-            var settings = SmsCredentials();
-            foreach (var pair in BrevoCredentials())
-            {
-                settings[pair.Key] = pair.Value;
-            }
-            settings["Email:Mode"] = "BrevoWithOutbox";
+            var settings = EmailCredentials();
+            settings["Email:From"] = "no-reply";
 
             var exception = Assert.Throws<InvalidOperationException>(
-                () => BuildProvider(Configuration(settings), Environments.Production));
+                () => BuildProvider(Configuration(settings), Environments.Development));
 
-            Assert.Contains("development-only", exception.Message);
+            Assert.Contains("Email:From", exception.Message);
         }
     }
 }

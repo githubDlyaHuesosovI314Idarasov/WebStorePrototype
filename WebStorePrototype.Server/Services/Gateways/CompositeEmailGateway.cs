@@ -4,12 +4,12 @@ namespace WebStorePrototype.Server.Services.Gateways
 {
     /// <summary>
     /// Development-only combination: every email is written to the local outbox first,
-    /// then sent through the configured real provider. Delivery failures are logged but
-    /// do not hide the message from the local outbox.
+    /// then sent through Brevo. Delivery failures are logged but do not hide the message
+    /// from the local outbox.
     /// </summary>
     internal sealed class CompositeEmailGateway(
-        IEmailGateway real,
-        FakeEmailGateway outbox,
+        BrevoEmailGateway real,
+        OutboxEmailGateway outbox,
         ILogger<CompositeEmailGateway> logger) : IEmailGateway
     {
         public async Task SendAsync(String to, String subject, String body, CancellationToken ct)

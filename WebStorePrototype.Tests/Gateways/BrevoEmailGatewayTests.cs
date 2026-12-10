@@ -2,7 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using WebStorePrototype.Server.Extensions;
@@ -21,8 +20,7 @@ namespace WebStorePrototype.Tests.Gateways
 
             using var provider = BuildProvider(handler, new Dictionary<String, String?>
             {
-                ["Email:Mode"] = "Brevo",
-                ["Email:BrevoApiKey"] = "xkeysib-test",
+                ["Email:ApiKey"] = "xkeysib-test",
                 ["Email:From"] = "WebStore <no-reply@example.com>"
             });
             var gateway = provider.GetRequiredService<IEmailGateway>();
@@ -50,8 +48,7 @@ namespace WebStorePrototype.Tests.Gateways
 
             using var provider = BuildProvider(handler, new Dictionary<String, String?>
             {
-                ["Email:Mode"] = "Brevo",
-                ["Email:BrevoApiKey"] = "xkeysib-test",
+                ["Email:ApiKey"] = "xkeysib-test",
                 ["Email:From"] = "no-reply@example.com",
                 ["Email:FromName"] = "WebStore"
             });
@@ -72,8 +69,7 @@ namespace WebStorePrototype.Tests.Gateways
 
             using var provider = BuildProvider(handler, new Dictionary<String, String?>
             {
-                ["Email:Mode"] = "Brevo",
-                ["Email:BrevoApiKey"] = "xkeysib-test",
+                ["Email:ApiKey"] = "xkeysib-test",
                 ["Email:From"] = "no-reply@example.com"
             });
 
@@ -91,8 +87,7 @@ namespace WebStorePrototype.Tests.Gateways
 
             using var provider = BuildProvider(handler, new Dictionary<String, String?>
             {
-                ["Email:Mode"] = "Brevo",
-                ["Email:BrevoApiKey"] = "xkeysib-test",
+                ["Email:ApiKey"] = "xkeysib-test",
                 ["Email:From"] = "no-reply@example.com"
             });
             var gateway = provider.GetRequiredService<IEmailGateway>();
@@ -103,11 +98,17 @@ namespace WebStorePrototype.Tests.Gateways
 
         private static ServiceProvider BuildProvider(HttpMessageHandler handler, Dictionary<String, String?> settings)
         {
+            // Production keeps the gateway free of the development outbox wrapper,
+            // so the test asserts exactly the request that Brevo receives.
+            settings["Sms:AccountSid"] = "ACtest";
+            settings["Sms:AuthToken"] = "token";
+            settings["Sms:FromNumber"] = "+12025550123";
+
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddVerificationServices(
                 new ConfigurationBuilder().AddInMemoryCollection(settings).Build(),
-                new FakeHostEnvironment { EnvironmentName = Environments.Development });
+                new FakeHostEnvironment { EnvironmentName = Environments.Production });
             services.AddSingleton<IHttpClientFactory>(new StubHttpClientFactory(handler));
 
             return services.BuildServiceProvider();

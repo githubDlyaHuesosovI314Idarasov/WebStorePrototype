@@ -27,10 +27,10 @@ namespace WebStorePrototype.Tests.Extensions
             return settings;
         }
 
-        private static Dictionary<String, String?> ResendCredentials() => new()
+        private static Dictionary<String, String?> BrevoCredentials() => new()
         {
-            ["Email:ResendApiKey"] = "re_test",
-            ["Email:From"] = "Acme <onboarding@resend.dev>"
+            ["Email:BrevoApiKey"] = "xkeysib-test",
+            ["Email:From"] = "WebStore <no-reply@example.com>"
         };
 
         private static ServiceProvider BuildProvider(IConfiguration configuration, String environment)
@@ -105,25 +105,25 @@ namespace WebStorePrototype.Tests.Extensions
         }
 
         [Fact]
-        public void Development_WithResend_UsesOutboxAndResend()
+        public void Development_WithBrevo_UsesOutboxAndBrevo()
         {
-            using var provider = BuildProvider(Configuration(ResendCredentials()), Environments.Development);
+            using var provider = BuildProvider(Configuration(BrevoCredentials()), Environments.Development);
 
             Assert.Equal("CompositeEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
         }
 
         [Fact]
-        public void Production_WithResend_UsesResendOnly()
+        public void Production_WithBrevo_UsesBrevoOnly()
         {
             var settings = SmsCredentials();
-            foreach (var pair in ResendCredentials())
+            foreach (var pair in BrevoCredentials())
             {
                 settings[pair.Key] = pair.Value;
             }
 
             using var provider = BuildProvider(Configuration(settings), Environments.Production);
 
-            Assert.Equal("ResendEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
+            Assert.Equal("BrevoEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
         }
 
         [Fact]
@@ -132,18 +132,18 @@ namespace WebStorePrototype.Tests.Extensions
             var exception = Assert.Throws<InvalidOperationException>(
                 () => BuildProvider(Configuration(SmsCredentials()), Environments.Production));
 
-            Assert.Contains("Email:Endpoint or Email:ResendApiKey", exception.Message);
+            Assert.Contains("Email:Endpoint or Email:BrevoApiKey", exception.Message);
         }
 
         [Fact]
-        public void Production_RejectsResendWithOutbox()
+        public void Production_RejectsBrevoWithOutbox()
         {
             var settings = SmsCredentials();
-            foreach (var pair in ResendCredentials())
+            foreach (var pair in BrevoCredentials())
             {
                 settings[pair.Key] = pair.Value;
             }
-            settings["Email:Mode"] = "ResendWithOutbox";
+            settings["Email:Mode"] = "BrevoWithOutbox";
 
             var exception = Assert.Throws<InvalidOperationException>(
                 () => BuildProvider(Configuration(settings), Environments.Production));

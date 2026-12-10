@@ -43,6 +43,7 @@ namespace WebStorePrototype.Server.Extensions
             services.AddOptions<EmailOptions>()
                 .Bind(configuration.GetSection("Email"))
                 .Validate(o => o.TimeoutSeconds is > 0 and <= 120, "Email:TimeoutSeconds must be between 1 and 120.")
+                .Validate(o => String.IsNullOrWhiteSpace(o.BrevoApiKey) || !String.IsNullOrWhiteSpace(o.From), "Email:From is required when Email:BrevoApiKey is set.")
                 .ValidateOnStart();
 
             services.AddOptions<SmsOptions>()
@@ -59,7 +60,7 @@ namespace WebStorePrototype.Server.Extensions
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             });
 
-            services.AddHttpClient("resend", (serviceProvider, client) =>
+            services.AddHttpClient("brevo", (serviceProvider, client) =>
             {
                 var options = serviceProvider.GetRequiredService<IOptions<EmailOptions>>().Value;
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
@@ -106,17 +107,17 @@ namespace WebStorePrototype.Server.Extensions
                         sp.GetRequiredService<ILogger<CompositeEmailGateway>>()));
                     break;
 
-                case EmailOptions.ResendMode:
-                    RequireResend(options);
-                    services.AddSingleton<IEmailGateway, ResendEmailGateway>();
+                case EmailOptions.BrevoMode:
+                    RequireBrevo(options);
+                    services.AddSingleton<IEmailGateway, BrevoEmailGateway>();
                     break;
 
-                case EmailOptions.ResendWithOutboxMode:
-                    RequireResend(options);
+                case EmailOptions.BrevoWithOutboxMode:
+                    RequireBrevo(options);
                     services.AddSingleton<FakeEmailGateway>();
-                    services.AddSingleton<ResendEmailGateway>();
+                    services.AddSingleton<BrevoEmailGateway>();
                     services.AddSingleton<IEmailGateway>(sp => new CompositeEmailGateway(
-                        sp.GetRequiredService<ResendEmailGateway>(),
+                        sp.GetRequiredService<BrevoEmailGateway>(),
                         sp.GetRequiredService<FakeEmailGateway>(),
                         sp.GetRequiredService<ILogger<CompositeEmailGateway>>()));
                     break;
@@ -156,33 +157,33 @@ namespace WebStorePrototype.Server.Extensions
                     return EmailOptions.HttpWithOutboxMode;
                 }
 
-                if (value.Equals(EmailOptions.ResendMode, StringComparison.OrdinalIgnoreCase))
+                if (value.Equals(EmailOptions.BrevoMode, StringComparison.OrdinalIgnoreCase))
                 {
-                    return EmailOptions.ResendMode;
+                    return EmailOptions.BrevoMode;
                 }
 
-                if (value.Equals(EmailOptions.ResendWithOutboxMode, StringComparison.OrdinalIgnoreCase))
+                if (value.Equals(EmailOptions.BrevoWithOutboxMode, StringComparison.OrdinalIgnoreCase))
                 {
                     if (!environment.IsDevelopment())
                     {
-                        throw new InvalidOperationException("Email:Mode=ResendWithOutbox is development-only.");
+                        throw new InvalidOperationException("Email:Mode=BrevoWithOutbox is development-only.");
                     }
 
-                    return EmailOptions.ResendWithOutboxMode;
+                    return EmailOptions.BrevoWithOutboxMode;
                 }
 
                 throw new InvalidOperationException($"Unknown Email:Mode '{value}'.");
             }
 
-            // Explicit HTTP endpoint wins over Resend, because it is the more specific integration.
+            // Explicit HTTP endpoint wins over Brevo, because it is the more specific integration.
             if (options.HasHttpEndpoint)
             {
                 return environment.IsDevelopment() ? EmailOptions.HttpWithOutboxMode : EmailOptions.HttpMode;
             }
 
-            if (options.HasResendCredentials)
+            if (options.HasBrevoCredentials)
             {
-                return environment.IsDevelopment() ? EmailOptions.ResendWithOutboxMode : EmailOptions.ResendMode;
+                return environment.IsDevelopment() ? EmailOptions.BrevoWithOutboxMode : EmailOptions.BrevoMode;
             }
 
             if (environment.IsDevelopment())
@@ -191,7 +192,7 @@ namespace WebStorePrototype.Server.Extensions
             }
 
             throw new InvalidOperationException(
-                "Email requires either Email:Endpoint or Email:ResendApiKey outside Development.");
+                "Email requires either Email:Endpoint or Email:BrevoApiKey outside Development.");
         }
 
         private static void AddSmsGateway(IServiceCollection services, SmsOptions options, IHostEnvironment environment)
@@ -273,16 +274,21 @@ namespace WebStorePrototype.Server.Extensions
             }
         }
 
-        private static void RequireResend(EmailOptions options)
+        private static void RequireBrevo(EmailOptions options)
         {
-            if (!options.HasResendCredentials)
+            if (!options.HasBrevoCredentials)
             {
-                throw new InvalidOperationException("Email:Mode requires Email:ResendApiKey and Email:From.");
+                throw new InvalidOperationException("Email:Mode requires Email:BrevoApiKey and Email:From.");
             }
 
-            if (!Uri.TryCreate(options.ResendBaseUrl ?? "https://api.resend.com", UriKind.Absolute, out _))
+            if (!options.From.Contains('@'))
             {
-                throw new InvalidOperationException("Email:ResendBaseUrl must be an absolute URL.");
+                throw new InvalidOperationException("Email:From must be an email address for the Brevo gateway.");
+            }
+
+            if (!Uri.TryCreate(options.BrevoBaseUrl ?? "https://api.brevo.com", UriKind.Absolute, out _))
+            {
+                throw new InvalidOperationException("Email:BrevoBaseUrl must be an absolute URL.");
             }
         }
 

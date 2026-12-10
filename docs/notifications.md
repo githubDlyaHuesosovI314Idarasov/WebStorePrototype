@@ -1,10 +1,12 @@
-# SMS и email: fake, реальный провайдер и комбинированный режим
+# SMS и email: провайдеры и локальный outbox
 
 Документ описывает, как устроена отправка SMS и писем в проекте и как подключить реальные
 провайдеры. Код: `WebStorePrototype.Server/Extensions/VerificationExtensions.cs`,
 `WebStorePrototype.Server/Services/Gateways/`, `WebStorePrototype.Server/Models/Settings/`.
 
-## 1. Режимы (`Sms:Mode`, `Email:Mode`)
+## 1. Провайдеры
+
+**SMS** выбирается через `Sms:Mode`:
 
 | Режим SMS | Что делает | Где допустим |
 |---|---|---|
@@ -12,27 +14,21 @@
 | `Twilio` | Отправляет через Twilio REST API | Development и Production |
 | `TwilioWithOutbox` | Сначала пишет в outbox, затем отправляет через Twilio; сбой Twilio только логируется | только Development |
 
-| Режим email | Что делает | Где допустим |
-|---|---|---|
-| `Fake` | Пишет письмо в outbox `%TEMP%/webstore-dev-outbox/email.log` | только Development |
-| `Http` | `POST {Email:Endpoint}` с JSON `{from,to,subject,body}` и Bearer `Email:ApiKey` | Development и Production |
-| `HttpWithOutbox` | Сначала outbox, затем HTTP; сбой HTTP только логируется | только Development |
-| `Brevo` | Отправляет через Brevo (`POST https://api.brevo.com/v3/smtp/email`, заголовок `api-key`) | Development и Production |
-| `BrevoWithOutbox` | Сначала outbox, затем Brevo; сбой Brevo только логируется | только Development |
+Если `Sms:Mode` пустой, режим выбирается автоматически: есть Twilio-настройки →
+`TwilioWithOutbox` в Development и `Twilio` вне его, иначе `Fake` в Development. Вне
+Development `Fake` и `*WithOutbox` запрещены, а без Twilio-настроек приложение не стартует.
 
-Если `Mode` пустой, режим выбирается автоматически:
+**Email** провайдера не выбирает: он всегда один — Brevo. `Email:Mode` и generic-HTTP
+провайдер удалены. Различается только окружение:
 
-- **Development**: есть `Email:Endpoint` → `HttpWithOutbox`; иначе есть `Email:BrevoApiKey`
-  → `BrevoWithOutbox`; иначе `Fake`;
-- **вне Development**: есть `Email:Endpoint` → `Http`; иначе есть `Email:BrevoApiKey` → `Brevo`.
+| Окружение | Что происходит |
+|---|---|
+| Development | Письмо сначала копируется в outbox `%TEMP%/webstore-dev-outbox/email.log`, затем отправляется через Brevo. Сбой Brevo логируется и не скрывает письмо из outbox |
+| Production | Письмо отправляется только через Brevo, outbox не используется |
 
-Явно заданный `Mode` всегда важнее автоопределения. Если заданы и Endpoint, и Brevo-ключ,
-при пустом `Mode` выбирается HTTP-режим — он более специфичный.
-
-Вне Development `Fake` и `*WithOutbox` запрещены: приложение не стартует. Если реальный
-провайдер не настроен (нет `Email:Endpoint`, нет `Email:BrevoApiKey`, нет
-`Sms:AccountSid/AuthToken/FromNumber`), приложение тоже не стартует — так продакшен
-не остаётся без доставки кодов.
+Отдельного «fake»-режима для email нет: приложение не стартует без `Email:ApiKey`
+и `Email:From`, в любом окружении. Это осознанное решение — код подтверждения всегда
+уходит реальному получателю, а копия в файле нужна только для удобства разработки.
 
 ## 2. Настройки
 
@@ -46,13 +42,10 @@ TWILIO_FROM_NUMBER=  # Sms:FromNumber, E.164, обязательно с '+'
 # Sms:BaseUrl      по умолчанию https://api.twilio.com
 # Sms:TimeoutSeconds 15
 
-EMAIL_MODE=          # Email:Mode, пусто = авто
-EMAIL_ENDPOINT=      # Email:Endpoint, абсолютный URL для режима Http
-EMAIL_API_KEY=       # Email:ApiKey, уходит как Bearer в режиме Http
-BREVO_API_KEY=       # Email:BrevoApiKey, ключ вида xkeysib-xxxxxxxxx
-EMAIL_FROM=          # Email:From, адрес проверенного отправителя в Brevo
+EMAIL_API_KEY=       # Email:ApiKey, ключ Brevo вида xkeysib-xxxxxxxxx, обязателен
+EMAIL_FROM=          # Email:From, адрес проверенного отправителя в Brevo, обязателен
 EMAIL_FROM_NAME=     # Email:FromName, необязательное имя отправителя
-# Email:BrevoBaseUrl  по умолчанию https://api.brevo.com
+# Email:TimeoutSeconds 15
 ```
 
 `EMAIL_FROM` принимает и `"WebStore <no-reply@example.com>"`, и просто адрес: если имя
@@ -115,14 +108,14 @@ Brevo — самый простой вариант, который позвол�
 4. Заполнить `.env`:
 
 ```ini
-EMAIL_MODE=Brevo             # или оставить пустым — выберется автоматически
-BREVO_API_KEY=xkeysib-xxxxxxxxx
+EMAIL_API_KEY=xkeysib-xxxxxxxxx
 EMAIL_FROM=your-address@gmail.com
 EMAIL_FROM_NAME=WebStore
 ```
 
 `EMAIL_FROM` должен **совпадать с подтверждённым отправителем** в Brevo. Домен в адресе
-принадлежать вам не обязан — проверяется сам ящик.
+принадлежать вам не обязан — проверяется сам ящик. Оба значения обязательны: без них
+сервер не запустится (`Email:ApiKey ... Email:From ... are required`).
 
 5. Перезапустить и проверить:
 
@@ -132,9 +125,10 @@ docker compose logs -f webstoreprototype.server
 ```
 
 В логах после запроса кода/смены телефона будет `Email handed to Brevo.`, а письмо —
-в **Transactional → Logs** дашборда Brevo. В Development при пустом `Mode` и заданном
-`BREVO_API_KEY` письмо сначала попадёт в outbox, затем уйдёт в Brevo; сбой Brevo
-не скроет письмо из outbox.
+в **Transactional → Logs** дашборда Brevo. В Development рядом появится строка
+`Email copied to the development outbox.` — копия письма с кодом лежит в
+`%TEMP%\webstore-dev-outbox\email.log`, поэтому код можно посмотреть, даже если Brevo
+задержал доставку.
 
 Контракт Brevo, который использует шлюз:
 
@@ -170,6 +164,8 @@ content-type: application/json
 - Автоматических повторов отправки нет: повтор кода делает пользователь через эндпоинт
   `request`, иначе можно дважды списать деньги и дважды доставить SMS.
 - Ключ Brevo даёт право отправлять письма от подтверждённого отправителя: при утечке
-  отозвать его в **SMTP & API → API Keys** и выпустить новый, затем обновить `.env`.
+  отозвать его в **SMTP & API → API Keys & MCP** и выпустить новый, затем обновить `.env`.
+- В Development копия письма с кодом попадает в `%TEMP%\webstore-dev-outbox\email.log`.
+  Это локальный файл разработчика: в репозиторий он не входит и в Production не создаётся.
 - Для продакшена номер отправителя и шаблон сообщения согласуются с правилами страны
   (в некоторых странах нужна регистрация Sender ID).

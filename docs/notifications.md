@@ -17,20 +17,20 @@
 | `Fake` | Пишет письмо в outbox `%TEMP%/webstore-dev-outbox/email.log` | только Development |
 | `Http` | `POST {Email:Endpoint}` с JSON `{from,to,subject,body}` и Bearer `Email:ApiKey` | Development и Production |
 | `HttpWithOutbox` | Сначала outbox, затем HTTP; сбой HTTP только логируется | только Development |
-| `Resend` | Отправляет через Resend (`POST https://api.resend.com/emails`, Bearer `Email:ResendApiKey`) | Development и Production |
-| `ResendWithOutbox` | Сначала outbox, затем Resend; сбой Resend только логируется | только Development |
+| `Brevo` | Отправляет через Brevo (`POST https://api.brevo.com/v3/smtp/email`, заголовок `api-key`) | Development и Production |
+| `BrevoWithOutbox` | Сначала outbox, затем Brevo; сбой Brevo только логируется | только Development |
 
 Если `Mode` пустой, режим выбирается автоматически:
 
-- **Development**: есть `Email:Endpoint` → `HttpWithOutbox`; иначе есть `Email:ResendApiKey`
-  → `ResendWithOutbox`; иначе `Fake`;
-- **вне Development**: есть `Email:Endpoint` → `Http`; иначе есть `Email:ResendApiKey` → `Resend`.
+- **Development**: есть `Email:Endpoint` → `HttpWithOutbox`; иначе есть `Email:BrevoApiKey`
+  → `BrevoWithOutbox`; иначе `Fake`;
+- **вне Development**: есть `Email:Endpoint` → `Http`; иначе есть `Email:BrevoApiKey` → `Brevo`.
 
-Явно заданный `Mode` всегда важнее автоопределения. Если заданы и Endpoint, и Resend-ключ,
+Явно заданный `Mode` всегда важнее автоопределения. Если заданы и Endpoint, и Brevo-ключ,
 при пустом `Mode` выбирается HTTP-режим — он более специфичный.
 
 Вне Development `Fake` и `*WithOutbox` запрещены: приложение не стартует. Если реальный
-провайдер не настроен (нет `Email:Endpoint`, нет `Email:ResendApiKey`, нет
+провайдер не настроен (нет `Email:Endpoint`, нет `Email:BrevoApiKey`, нет
 `Sms:AccountSid/AuthToken/FromNumber`), приложение тоже не стартует — так продакшен
 не остаётся без доставки кодов.
 
@@ -49,10 +49,14 @@ TWILIO_FROM_NUMBER=  # Sms:FromNumber, E.164, обязательно с '+'
 EMAIL_MODE=          # Email:Mode, пусто = авто
 EMAIL_ENDPOINT=      # Email:Endpoint, абсолютный URL для режима Http
 EMAIL_API_KEY=       # Email:ApiKey, уходит как Bearer в режиме Http
-RESEND_API_KEY=      # Email:ResendApiKey, ключ вида re_xxxxxxxxx
-EMAIL_FROM=no-reply@webstore.local   # для Resend — адрес на проверенном домене
-# Email:ResendBaseUrl  по умолчанию https://api.resend.com
+BREVO_API_KEY=       # Email:BrevoApiKey, ключ вида xkeysib-xxxxxxxxx
+EMAIL_FROM=          # Email:From, адрес проверенного отправителя в Brevo
+EMAIL_FROM_NAME=     # Email:FromName, необязательное имя отправителя
+# Email:BrevoBaseUrl  по умолчанию https://api.brevo.com
 ```
+
+`EMAIL_FROM` принимает и `"WebStore <no-reply@example.com>"`, и просто адрес: если имя
+не указано в строке, берётся `EMAIL_FROM_NAME`.
 
 Секреты хранятся только в `.env` (он в `.gitignore`) или в менеджере секретов. В репозиторий
 попадает только `.env.example` с пустыми значениями.
@@ -87,119 +91,77 @@ docker compose logs -f webstoreprototype.server
 `SMS handed to Twilio.` Без Twilio-настроек в Development код будет лежать в outbox
 (`%TEMP%\webstore-dev-outbox\sms.log`).
 
-## 4. Подключение Resend (после регистрации)
+## 4. Подключение Brevo (работает без своего домена)
 
-1. Зарегистрироваться на https://resend.com (бесплатный тариф: 3 000 писем в месяц,
-   не более 100 в сутки; карта не требуется).
-2. Создать API key: **API Keys → Create API Key**, права на отправку (Sending access).
-   Ключ выглядит как `re_xxxxxxxxx` — это секрет, в чат и репозиторий его не копировать.
-3. Добавить домен: **Domains → Add Domain**, указать домен и прописать DNS-записи
-   (SPF, DKIM), которые покажет Resend, затем дождаться статуса **Verified**.
-   Без проверенного домена Resend не отправит письмо произвольному получателю.
-   Подробная настройка DNS — в подразделе ниже.
-4. Пока домена нет, можно тестировать с адреса `onboarding@resend.dev`, но только
-   **на email, привязанный к аккаунту Resend**. На чужие адреса придёт `403`.
-5. Заполнить `.env`:
+Brevo — единственный из простых вариантов, который позволяет слать письма **любым**
+получателям, не покупая домен: достаточно подтвердить адрес отправителя кодом.
+
+1. Зарегистрироваться на https://www.brevo.com (бесплатный тариф: 300 писем в сутки,
+   карта не требуется). Аккаунт может пройти ручную проверку перед включением отправки.
+2. Подтвердить отправителя: **Settings → Senders → Add a sender**, указать имя и адрес
+   (подойдёт обычный Gmail). Brevo пришлёт на этот адрес 6-значный код — ввести его
+   и нажать **Verify sender**. Без этого шага API вернёт ошибку про недопустимого
+   отправителя.
+3. Создать API-ключ: меню аккаунта → **SMTP & API → API Keys → Create a new API key**.
+   Ключ выглядит как `xkeysib-xxxxxxxxx` — это секрет, в чат и репозиторий его не копировать.
+4. Заполнить `.env`:
 
 ```ini
-EMAIL_MODE=Resend            # или оставить пустым — выберется автоматически
-RESEND_API_KEY=re_xxxxxxxxx
-EMAIL_FROM=WebStore <no-reply@your-domain.com>
+EMAIL_MODE=Brevo             # или оставить пустым — выберется автоматически
+BREVO_API_KEY=xkeysib-xxxxxxxxx
+EMAIL_FROM=your-address@gmail.com
+EMAIL_FROM_NAME=WebStore
 ```
 
-`EMAIL_FROM` может содержать имя отправителя: `WebStore <no-reply@your-domain.com>`.
-Адрес должен быть на домене, проверенном в Resend.
+`EMAIL_FROM` должен **совпадать с подтверждённым отправителем** в Brevo. Домен в адресе
+принадлежать вам не обязан — проверяется сам ящик.
 
-6. Перезапустить и проверить:
+5. Перезапустить и проверить:
 
 ```bash
 docker compose up -d --build webstoreprototype.server
 docker compose logs -f webstoreprototype.server
 ```
 
-В логах после запроса кода/смены телефона будет `Email handed to Resend.`, а в
-**Emails** дашборда Resend — запись о письме. В Development при пустом `Mode`
-и заданном `RESEND_API_KEY` письмо сначала попадёт в outbox, затем уйдёт в Resend;
-сбой Resend не скроет письмо из outbox.
+В логах после запроса кода/смены телефона будет `Email handed to Brevo.`, а письмо —
+в **Transactional → Logs** дашборда Brevo. В Development при пустом `Mode` и заданном
+`BREVO_API_KEY` письмо сначала попадёт в outbox, затем уйдёт в Brevo; сбой Brevo
+не скроет письмо из outbox.
 
-### DNS для Resend: Cloudflare и другие регистраторы
-
-Главное правило: значения записей берутся **из Resend → Domains → ваш домен → Records**,
-а не из примеров. Они зависят от региона и аккаунта.
-
-- Resend для отправки использует поддомен `send.<домен>` (Return-Path для отчётов
-  о bounce/complaint) и `resend._domainkey.<домен>` (DKIM). Корневые MX-записи
-  (`example.com MX ...`) трогать не нужно: они отвечают за входящую почту.
-- Для доменов, созданных после августа 2026, Resend может выдать **CNAME** вместо пары
-  MX+TXT. Всегда добавляйте ровно те типы, которые показывает дашборд.
-- TTL — `Auto` (Cloudflare) или `3600`, если регистратор требует число.
-- Имя записи в Cloudflare указывается **без зоны**: для домена `notifications.example.com`
-  записи `send.notifications.example.com` и `resend._domainkey.notifications.example.com`
-  вводятся как `send.notifications` и `resend._domainkey.notifications`.
-  Если вставить полное имя, Cloudflare добавит зону второй раз.
-- CNAME нельзя включать в проксирование Cloudflare (**Proxy status → DNS only**,
-  серая тучка), иначе проверка домена не пройдёт. У MX и TXT проксирования нет.
-
-**Cloudflare, вручную:**
-
-1. Открыть **DNS → Records → Add record**.
-2. MX: Type `MX`, Name `send`, Mail Server = Content из Resend,
-   Priority `10` (если 10 занят — `20`/`30`), TTL `Auto`.
-3. TXT SPF: Type `TXT`, Name `send`, Content = значение из Resend,
-   обычно `v=spf1 include:amazonses.com ~all`, TTL `Auto`.
-4. TXT DKIM: Type `TXT`, Name `resend._domainkey`, Content = `p=...` из Resend.
-5. Если Resend показывает CNAME: Type `CNAME`, Name как в дашборде,
-   Target = значение из Resend, **Proxy status: DNS only**.
-6. Не создавать второй SPF на том же имени. Если SPF уже есть на корне
-   (`example.com TXT v=spf1 ...`), его не трогаем: SPF Resend живёт на `send`.
-7. После верификации добавить DMARC: Type `TXT`, Name `_dmarc`,
-   Content `v=DMARC1; p=none; rua=mailto:dmarc@example.com;`.
-   Когда убедитесь, что письма проходят, можно ужесточить до `quarantine`/`reject`.
-
-**Другие регистраторы** (Namecheap, GoDaddy, Route 53, IONOS и т.п.) используют те же
-поля, отличаются только названия:
-
-| Поле Resend | Cloudflare | Namecheap | Route 53 |
-|---|---|---|---|
-| Type | Type | Type | Record type |
-| Name | Name (без зоны) | Host (без зоны) | Record name (полное, с точкой) |
-| Content | Content | Value | Value (TXT в кавычках) |
-| Priority | Priority | Priority (отдельное поле) | в значении MX |
-| TTL | Auto | Automatic | 300/3600 |
-
-**Проверка и типовые ошибки:**
-
-- Подождать 15–30 минут; статус домена в Resend должен стать **Verified**.
-- Проверить публикацию записей: https://dns.email/ (или `nslookup -type=TXT ...`).
-- Через 72 часа без результата — **Restart verification** в Resend.
-- `403 domain mismatch` — `EMAIL_FROM` не на том домене, который проверен
-  (проверяли `notifications.example.com`, а шлёте с `@example.com`).
-- Домен не верифицируется — чаще всего полное имя в поле Name, включённый proxy
-  у CNAME или опечатка в DKIM.
-- `403` при отправке на чужой адрес с `onboarding@resend.dev` — это ограничение
-  тестового домена, нужен свой проверенный домен.
-
-Контракт Resend, который использует шлюз:
+Контракт Brevo, который использует шлюз:
 
 ```http
-POST https://api.resend.com/emails
-Authorization: Bearer re_xxxxxxxxx
-Content-Type: application/json
+POST https://api.brevo.com/v3/smtp/email
+api-key: xkeysib-xxxxxxxxx
+accept: application/json
+content-type: application/json
 
-{ "from": "WebStore <no-reply@your-domain.com>",
-  "to": ["user@example.com"],
+{ "sender": { "name": "WebStore", "email": "your-address@gmail.com" },
+  "to": [ { "email": "user@example.com" } ],
   "subject": "WebStore: Phone Number Changed",
-  "text": "..." }
+  "textContent": "..." }
 ```
+
+Успешный ответ — `201 Created` с `messageId`.
+
+### Ограничения бесплатного Brevo
+
+- **300 писем в сутки.** Для кодов подтверждения этого достаточно с запасом.
+- Бесплатный домен (`gmail.com`, `yahoo.com`) **нельзя аутентифицировать**: Brevo
+  показывает предупреждение по DKIM/DMARC, письма чаще попадают в спам. Для прототипа
+  и демо это приемлемо, для реальных пользователей — нет.
+- В подвале письма может быть отметка Brevo, а аккаунт — проверяться вручную.
+- Когда появится домен: **Senders → Authenticate domain** (Brevo code, DKIM, DMARC),
+  затем поменять `EMAIL_FROM` на адрес этого домена. Код при этом не меняется.
 
 ## 5. Ограничения и безопасность
 
 - Текст SMS и email содержит код подтверждения, поэтому **тела сообщений не логируются**.
-- `TwilioSmsGateway` и `ResendEmailGateway` при ошибке логируют только HTTP-статус:
+- `TwilioSmsGateway` и `BrevoEmailGateway` при ошибке логируют только HTTP-статус:
   тело ответа провайдера может содержать номер или адрес получателя.
 - Автоматических повторов отправки нет: повтор кода делает пользователь через эндпоинт
   `request`, иначе можно дважды списать деньги и дважды доставить SMS.
-- Ключ Resend даёт право отправлять письма от вашего домена: при утечке отозвать его
-  в **API Keys** и выпустить новый, затем обновить `.env`.
+- Ключ Brevo даёт право отправлять письма от подтверждённого отправителя: при утечке
+  отозвать его в **SMTP & API → API Keys** и выпустить новый, затем обновить `.env`.
 - Для продакшена номер отправителя и шаблон сообщения согласуются с правилами страны
   (в некоторых странах нужна регистрация Sender ID).

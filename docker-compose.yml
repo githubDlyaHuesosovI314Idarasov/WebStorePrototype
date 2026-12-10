@@ -27,6 +27,7 @@ services:
       - Keycloak__ClientSecret=${KEYCLOAK_CLIENT_SECRET}
       - Verification__HmacKey=${VERIFICATION_HMAC_KEY}
       - PhoneOptions__AllowedRegions__0=${PHONE_ALLOWED_REGION:-UA}
+      - Email__Mode=${EMAIL_MODE:-}
       - Email__ApiKey=${EMAIL_API_KEY:-}
       - Email__From=${EMAIL_FROM:-}
       - Email__FromName=${EMAIL_FROM_NAME:-}

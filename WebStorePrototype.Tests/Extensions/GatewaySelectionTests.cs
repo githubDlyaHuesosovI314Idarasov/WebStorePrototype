@@ -105,24 +105,55 @@ namespace WebStorePrototype.Tests.Extensions
         }
 
         [Fact]
-        public void MissingEmailCredentials_FailsClosed()
+        public void Development_WithoutEmailCredentials_FallsBackToOutbox()
+        {
+            using var provider = BuildProvider(Configuration(SmsOnly()), Environments.Development);
+
+            Assert.Equal("FakeEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
+        }
+
+        [Fact]
+        public void Development_ExplicitFake_NeverSends()
+        {
+            var settings = EmailCredentials();
+            settings["Email:Mode"] = "Fake";
+
+            using var provider = BuildProvider(Configuration(settings), Environments.Development);
+
+            Assert.Equal("FakeEmailGateway", provider.GetRequiredService<IEmailGateway>().GetType().Name);
+        }
+
+        [Fact]
+        public void Production_WithoutEmailCredentials_FailsClosed()
         {
             var exception = Assert.Throws<InvalidOperationException>(
-                () => BuildProvider(Configuration(SmsOnly()), Environments.Development));
+                () => BuildProvider(Configuration(SmsOnly()), Environments.Production));
 
             Assert.Contains("Email:ApiKey", exception.Message);
         }
 
         [Fact]
-        public void IncompleteEmailSender_FailsClosed()
+        public void Production_RejectsIncompleteSender()
         {
             var settings = EmailCredentials();
             settings["Email:From"] = "no-reply";
 
             var exception = Assert.Throws<InvalidOperationException>(
-                () => BuildProvider(Configuration(settings), Environments.Development));
+                () => BuildProvider(Configuration(settings), Environments.Production));
 
-            Assert.Contains("Email:From", exception.Message);
+            Assert.Contains("Email:ApiKey", exception.Message);
+        }
+
+        [Fact]
+        public void Production_RejectsFakeEmail()
+        {
+            var settings = SmsCredentials();
+            settings["Email:Mode"] = "Fake";
+
+            var exception = Assert.Throws<InvalidOperationException>(
+                () => BuildProvider(Configuration(settings), Environments.Production));
+
+            Assert.Contains("development-only", exception.Message);
         }
     }
 }

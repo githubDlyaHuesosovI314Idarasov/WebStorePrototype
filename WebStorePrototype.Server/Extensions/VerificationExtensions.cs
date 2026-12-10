@@ -43,6 +43,7 @@ namespace WebStorePrototype.Server.Extensions
             services.AddOptions<EmailOptions>()
                 .Bind(configuration.GetSection("Email"))
                 .Validate(o => o.TimeoutSeconds is > 0 and <= 120, "Email:TimeoutSeconds must be between 1 and 120.")
+                .Validate(o => String.IsNullOrWhiteSpace(o.ApiKey) || o.From.Contains('@'), "Email:From must be a sender address when Email:ApiKey is set.")
                 .ValidateOnStart();
 
             services.AddOptions<SmsOptions>()
@@ -77,27 +78,81 @@ namespace WebStorePrototype.Server.Extensions
 
         private static void AddEmailGateway(IServiceCollection services, EmailOptions options, IHostEnvironment environment)
         {
+            switch (ResolveEmailMode(options, environment))
+            {
+                case EmailOptions.FakeMode:
+                    services.AddSingleton<IEmailGateway, FakeEmailGateway>();
+                    break;
+
+                case EmailOptions.BrevoMode:
+                {
+                    services.AddSingleton<BrevoEmailGateway>();
+
+                    if (!environment.IsDevelopment())
+                    {
+                        services.AddSingleton<IEmailGateway>(sp => sp.GetRequiredService<BrevoEmailGateway>());
+                        break;
+                    }
+
+                    // Development sends for real and keeps a readable copy in the local outbox,
+                    // so the confirmation code does not depend on Brevo latency.
+                    services.AddSingleton<FakeEmailGateway>();
+                    services.AddSingleton<IEmailGateway>(sp => new CompositeEmailGateway(
+                        sp.GetRequiredService<BrevoEmailGateway>(),
+                        sp.GetRequiredService<FakeEmailGateway>(),
+                        sp.GetRequiredService<ILogger<CompositeEmailGateway>>()));
+                    break;
+                }
+
+                default:
+                    throw new InvalidOperationException("Unknown Email:Mode.");
+            }
+        }
+
+        private static String ResolveEmailMode(EmailOptions options, IHostEnvironment environment)
+        {
+            var value = options.Mode?.Trim();
+            if (!String.IsNullOrEmpty(value))
+            {
+                if (value.Equals(EmailOptions.FakeMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!environment.IsDevelopment())
+                    {
+                        throw new InvalidOperationException("Email:Mode=Fake is development-only.");
+                    }
+
+                    return EmailOptions.FakeMode;
+                }
+
+                if (value.Equals(EmailOptions.BrevoMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    RequireBrevoCredentials(options);
+                    return EmailOptions.BrevoMode;
+                }
+
+                throw new InvalidOperationException($"Unknown Email:Mode '{value}'.");
+            }
+
+            if (options.HasCredentials)
+            {
+                return EmailOptions.BrevoMode;
+            }
+
+            if (environment.IsDevelopment())
+            {
+                return EmailOptions.FakeMode;
+            }
+
+            throw new InvalidOperationException("Email:ApiKey and Email:From are required outside Development.");
+        }
+
+        private static void RequireBrevoCredentials(EmailOptions options)
+        {
             if (!options.HasCredentials)
             {
                 throw new InvalidOperationException(
-                    "Email:ApiKey (Brevo) and Email:From (a sender verified in Brevo) are required.");
+                    "Email:Mode=Brevo requires Email:ApiKey and Email:From (a sender verified in Brevo).");
             }
-
-            services.AddSingleton<BrevoEmailGateway>();
-
-            if (!environment.IsDevelopment())
-            {
-                services.AddSingleton<IEmailGateway>(sp => sp.GetRequiredService<BrevoEmailGateway>());
-                return;
-            }
-
-            // Development sends for real and keeps a readable copy in the local outbox,
-            // so the confirmation code is available even when Brevo is slow or misconfigured.
-            services.AddSingleton<OutboxEmailGateway>();
-            services.AddSingleton<IEmailGateway>(sp => new CompositeEmailGateway(
-                sp.GetRequiredService<BrevoEmailGateway>(),
-                sp.GetRequiredService<OutboxEmailGateway>(),
-                sp.GetRequiredService<ILogger<CompositeEmailGateway>>()));
         }
 
         private static void AddSmsGateway(IServiceCollection services, SmsOptions options, IHostEnvironment environment)

@@ -9,7 +9,7 @@ namespace WebStorePrototype.Server.Services.Gateways
     /// </summary>
     internal sealed class CompositeEmailGateway(
         BrevoEmailGateway real,
-        OutboxEmailGateway outbox,
+        FakeEmailGateway outbox,
         ILogger<CompositeEmailGateway> logger) : IEmailGateway
     {
         public async Task SendAsync(String to, String subject, String body, CancellationToken ct)

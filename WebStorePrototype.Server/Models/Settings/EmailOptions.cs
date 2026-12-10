@@ -1,11 +1,17 @@
 namespace WebStorePrototype.Server.Models.Settings
 {
     /// <summary>
-    /// Transactional email is delivered by one provider, Brevo, so there is no provider
-    /// selection here: either the credentials are complete and the app starts, or it does not.
+    /// Transactional email has one real provider, Brevo, plus a development-only Fake mode
+    /// that writes messages to the local outbox and never sends them.
     /// </summary>
     public class EmailOptions
     {
+        public const String FakeMode = "Fake";
+        public const String BrevoMode = "Brevo";
+
+        /// <summary>Fake | Brevo. Empty means: Brevo when the credentials are present.</summary>
+        public String? Mode { get; set; }
+
         /// <summary>Brevo API key (Email:ApiKey).</summary>
         public String? ApiKey { get; set; }
 

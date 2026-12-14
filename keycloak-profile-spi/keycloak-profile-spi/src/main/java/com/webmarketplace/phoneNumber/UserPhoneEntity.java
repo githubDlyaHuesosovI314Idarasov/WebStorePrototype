@@ -17,27 +17,23 @@ public class UserPhoneEntity {
     @Column(name = "USER_ID", length = 36, nullable = false)
     private String userId;
 
+    @Column(name = "REALM_ID", length = 255, nullable = false)
+    private String realmId;
+
     @Column(name = "PHONE_NUMBER", length = 16, nullable = false)
     private String phoneNumber;
 
     public UserPhoneEntity() {
     }
 
-    public UserPhoneEntity(String userId, String phoneNumber) {
+    public UserPhoneEntity(String userId, String realmId, String phoneNumber) {
         this.userId = userId;
+        this.realmId = realmId;
         this.phoneNumber = phoneNumber;
     }
 
     public String getUserId() {
         return userId;
-    }
-
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
     }
 
     public void setPhoneNumber(String phoneNumber) {

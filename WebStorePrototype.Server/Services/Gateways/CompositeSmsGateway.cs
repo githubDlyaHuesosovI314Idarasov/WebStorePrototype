@@ -7,10 +7,7 @@ namespace WebStorePrototype.Server.Services.Gateways
     /// then handed to Twilio. If Twilio fails, the code is still available in the outbox
     /// and the failure is only logged, so local testing is not blocked.
     /// </summary>
-    internal sealed class CompositeSmsGateway(
-        TwilioSmsGateway real,
-        FakeSmsGateway outbox,
-        ILogger<CompositeSmsGateway> logger) : ISmsGateway
+    internal sealed class CompositeSmsGateway(TwilioSmsGateway real, FakeSmsGateway outbox, ILogger<CompositeSmsGateway> logger) : ISmsGateway
     {
         public async Task SendAsync(String to, String text, CancellationToken ct)
         {

@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import Keycloak from 'keycloak-js';
 import { ProfileChangeEmailComponent } from './profile-change-email-component';
 
 describe('ProfileChangeEmailComponent', () => {
@@ -7,7 +10,12 @@ describe('ProfileChangeEmailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfileChangeEmailComponent]
+      imports: [ProfileChangeEmailComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Keycloak, useValue: { login: () => Promise.resolve() } },
+      ],
     })
       .compileComponents();
 

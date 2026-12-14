@@ -1,12 +1,9 @@
-﻿using MassTransit.Configuration;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Polly;
 using Refit;
-using System.Runtime.CompilerServices;
 using WebStorePrototype.Server.Models.Keycloak;
-using WebStorePrototype.Server.Services.API.CRM;
 using WebStorePrototype.Server.Services.API.Keycloak;
 using WebStorePrototype.Server.Services.Base;
 using WebStorePrototype.Server.Services.Handlers;
@@ -65,7 +62,7 @@ namespace WebStorePrototype.Server.Extensions
                 var settings = serviceProvider.GetRequiredService<IOptions<KeycloakConfiguration>>().Value;
                 httpClient.BaseAddress = new Uri(settings.BaseUrl);
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
-            });
+            }).AddHttpMessageHandler<KeycloakAuthHandler>();
         }
         private static void AddIKeycloakEmailAPI(this IServiceCollection services)
         {
@@ -74,7 +71,7 @@ namespace WebStorePrototype.Server.Extensions
                 var settings = serviceProvider.GetRequiredService<IOptions<KeycloakConfiguration>>().Value;
                 httpClient.BaseAddress = new Uri(settings.BaseUrl);
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
-            });
+            }).AddHttpMessageHandler<KeycloakAuthHandler>();
         }
 
         private static void AddIKeycloakTokenAPI(this IServiceCollection services)

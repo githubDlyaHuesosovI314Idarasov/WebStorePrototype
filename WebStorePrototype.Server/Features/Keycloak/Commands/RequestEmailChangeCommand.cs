@@ -35,7 +35,7 @@ namespace WebStorePrototype.Server.Features.Keycloak.Commands
             var user = await mediator.Send(new GetUserQuery(command.UserId), ct);
             if (!String.IsNullOrWhiteSpace(user?.Email))
             {
-                await notifier.SendEmailAsync(new(user.Email, "email-change-requested", new()), ct);
+                await notifier.SendEmailAsync(new(user.Email, "email-change-request", new()), ct);
             }
             return Result.Success();
         }

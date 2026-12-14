@@ -1,40 +1,46 @@
-<form [formGroup]="form" (ngSubmit)="changeEmail()">
-    @if(formMessage){
-        <div class="row mb-2 mx-2"> 
-            <div class="alert alert-secondary" 
-                [class.alert-success]="messageType === 'success'"
-                [class.alert-danger]="messageType === 'danger'"
-                [class.alert-warning]="messageType === 'warning'"                
-                 role="alert">
-                {{formMessage}}
+@if (step === 'request') {
+    <form [formGroup]="form" (ngSubmit)="changeEmail()" (submit)="$event.stopPropagation()">
+        @if(formMessage){
+            <div class="row mb-2 mx-2">
+                <div class="alert alert-secondary"
+                    [class.alert-success]="messageType === 'success'"
+                    [class.alert-danger]="messageType === 'danger'"
+                    [class.alert-warning]="messageType === 'warning'"
+                     role="alert">
+                    {{formMessage}}
+                </div>
             </div>
+        }
+        <div class="row mb-3 mx-2">
+            <label for="newEmail" class="form-label">New email</label>
+            <input id="newEmail" class="form-control" type="email" formControlName="newEmail" autocomplete="email" [class.is-invalid]="getFieldError('newEmail') !== ''" />
+            <span class="text-danger">{{ getFieldError('newEmail') }}</span>
         </div>
-    }
-    <div class="row mb-3 mx-2">
-        <label for="currentEmail" class="form-label">Current email</label>
-        <input id="currentEmail" class="form-control" type="email" formControlName="currentEmail" autocomplete="email" [class.is-invalid]="getFieldError('currentEmail') !== ''" />
-        <span class="text-danger">{{ getFieldError('currentEmail') }}</span>
-    </div>
-    <div class="row mb-3 mx-2">
-        <label for="newEmail" class="form-label">New email</label>
-        <input id="newEmail" class="form-control" type="email" formControlName="newEmail" autocomplete="email" [class.is-invalid]="getFieldError('newEmail') !== ''" />
-        <span class="text-danger">{{ getFieldError('newEmail') }}</span>
-    </div>
 
-    <div class="row mb-3 mx-2">
-        <label for="confirmNewEmail" class="form-label">Confirm new email</label>
-        <input id="confirmNewEmail" class="form-control" type="email" formControlName="confirmNewEmail" autocomplete="email" [class.is-invalid]="getFieldError('confirmNewEmail') !== ''" />
-        <span class="text-danger">{{ getFieldError('confirmNewEmail') }}</span>
+        <div class="row mb-3 mx-2">
+            <label for="confirmNewEmail" class="form-label">Confirm new email</label>
+            <input id="confirmNewEmail" class="form-control" type="email" formControlName="confirmNewEmail" autocomplete="email" [class.is-invalid]="getFieldError('confirmNewEmail') !== ''" />
+            <span class="text-danger">{{ getFieldError('confirmNewEmail') }}</span>
 
-    </div>
-    <div class="row mx-3">
-       <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
-           @if(isSubmitting){
-            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-           }
-           @else{
-            Save changes
-           }
-        </button>
-    </div>
-</form>
+        </div>
+        <div class="row mx-3">
+           <button class="btn btn-primary" type="submit" [disabled]="isSubmitting">
+               @if(isSubmitting){
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+               }
+               @else{
+                Save changes
+               }
+            </button>
+        </div>
+    </form>
+}
+@else {
+    <app-confirm-code-form
+        purpose="email"
+        [target]="pendingTarget"
+        [initialCode]="pendingCode"
+        (confirmed)="onConfirmed()"
+        (cancelled)="onCancelConfirm()">
+    </app-confirm-code-form>
+}

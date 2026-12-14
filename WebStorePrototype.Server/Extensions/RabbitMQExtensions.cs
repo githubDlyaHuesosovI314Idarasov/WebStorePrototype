@@ -10,7 +10,6 @@ namespace WebStorePrototype.Server.Extensions
         {
             services.AddSingleton<IRabbitMqConnection, RabbitMqConnection>();
             services.Configure<RabbitMQSettings>(configuration.GetSection("RabbitMQ"));
-            services.AddHostedService<SimpleMessageHandler>();
             return services;
         }
     }

@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import Keycloak from 'keycloak-js';
 import { ProfileChangePhoneNumberComponent } from './profile-change-phone-number-component';
 
 describe('ProfileChangePhoneNumberComponent', () => {
@@ -7,7 +10,12 @@ describe('ProfileChangePhoneNumberComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfileChangePhoneNumberComponent]
+      imports: [ProfileChangePhoneNumberComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Keycloak, useValue: { login: () => Promise.resolve() } },
+      ],
     })
       .compileComponents();
 

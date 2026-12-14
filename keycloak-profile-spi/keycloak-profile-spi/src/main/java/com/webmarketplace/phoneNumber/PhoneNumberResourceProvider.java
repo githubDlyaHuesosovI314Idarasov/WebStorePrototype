@@ -1,6 +1,6 @@
 package com.webmarketplace.phoneNumber;
 
-import java.util.List;
+import java.sql.SQLException;
 import java.util.regex.Pattern;
 
 import org.keycloak.common.ClientConnection;
@@ -34,7 +34,9 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
     private static final Pattern E164 = Pattern.compile("^\\+[1-9]\\d{6,14}$");
     private static final String PHONE_ATTR = "phoneNumber";
     private static final String PHONE_VERIFIED_ATTR = "phoneNumberVerified";
-    private static final String SELECT_BY_PHONE = "select p from UserPhoneEntity p where p.phoneNumber = :phone";
+    private static final String SELECT_BY_PHONE =
+            "select p from UserPhoneEntity p where p.realmId = :realmId and p.phoneNumber = :phone";
+    private static final String UNIQUE_VIOLATION_SQL_STATE = "23505";
 
     public PhoneNumberResourceProvider(KeycloakSession session) {
         this.session = session;
@@ -45,7 +47,7 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
     public Response changePhoneNumber(ChangePhoneRequest request) {
 
         if (!ServiceCaller.isAuthorized(session)) {
-            return Response.status(Response.Status.UNAUTHORIZED).build();
+            return error(Response.Status.UNAUTHORIZED, "UNAUTHORIZED", "Unauthorized.");
         }
         if (isBadRequest(request)) {
             return error(Response.Status.BAD_REQUEST, "INVALID_REQUEST", "Invalid request.");
@@ -90,7 +92,7 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
         }
 
         EntityManager entityManager = jpaConnectionProvider.getEntityManager();
-        if (isTakenInUserPhone(entityManager, newPhone, user.getId())) {
+        if (isTakenInUserPhone(entityManager, realm.getId(), newPhone, user.getId())) {
             event.error(Errors.INVALID_INPUT);
             return error(Response.Status.CONFLICT, "PHONE_NUMBER_IN_USE", "Phone number is already in use.");
         }
@@ -98,10 +100,9 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
         try {
             UserPhoneEntity row = entityManager.find(UserPhoneEntity.class, user.getId());
             if (row == null) {
-                entityManager.persist(new UserPhoneEntity(user.getId(), newPhone));
+                entityManager.persist(new UserPhoneEntity(user.getId(), realm.getId(), newPhone));
             } else {
                 row.setPhoneNumber(newPhone);
-                entityManager.merge(row);
             }
 
             user.setSingleAttribute(PHONE_ATTR, newPhone);
@@ -112,6 +113,9 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
             entityManager.flush();
         } catch (PersistenceException e) {
             session.getTransactionManager().setRollbackOnly();
+            if (!isUniqueViolation(e)) {
+                throw e;
+            }
             event.error(Errors.INVALID_INPUT);
             return error(Response.Status.CONFLICT, "PHONE_NUMBER_IN_USE", "Phone number is already in use.");
         }
@@ -120,12 +124,23 @@ public class PhoneNumberResourceProvider implements RealmResourceProvider {
         return Response.noContent().build();
     }
 
-    private boolean isTakenInUserPhone(EntityManager entityManager, String phone, String userId) {
-        List<UserPhoneEntity> rows = entityManager.createQuery(SELECT_BY_PHONE, UserPhoneEntity.class)
+    private static boolean isUniqueViolation(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sqlException
+                    && UNIQUE_VIOLATION_SQL_STATE.equals(sqlException.getSQLState())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isTakenInUserPhone(EntityManager entityManager, String realmId, String phone, String userId) {
+        return entityManager.createQuery(SELECT_BY_PHONE, UserPhoneEntity.class)
+                .setParameter("realmId", realmId)
                 .setParameter("phone", phone)
                 .setMaxResults(1)
-                .getResultList();
-        return !rows.isEmpty() && !rows.get(0).getUserId().equals(userId);
+                .getResultStream()
+                .anyMatch(existing -> !existing.getUserId().equals(userId));
     }
 
     private boolean isBadRequest(ChangePhoneRequest request) {

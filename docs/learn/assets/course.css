@@ -1,0 +1,253 @@
+/* ==========================================================================
+   course.css — общая тема учебного воркспейса
+   Все уроки и справочники ссылаются на этот файл. Ничего не инлайнить.
+   ========================================================================== */
+
+:root {
+  --ink: #1c1c1a;
+  --ink-soft: #3d3d38;
+  --paper: #fdfcf9;
+  --paper-alt: #f5f2ea;
+  --muted: #6b6b63;
+  --rule: #ddd8ce;
+  --accent: #8a3324;
+  --accent-soft: #f3e6e1;
+  --ok: #1f6f43;
+  --ok-soft: #e6f1ea;
+  --bad: #a02c2c;
+  --bad-soft: #f8e7e5;
+  --measure: 34rem;
+  --sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 4rem 1.5rem 6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.6;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.page { max-width: var(--measure); margin: 0 auto; }
+
+/* --- Типографика ---------------------------------------------------------- */
+
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; text-wrap: balance; }
+
+h1 {
+  font-size: 2.1rem;
+  margin: 0.4rem 0 0.6rem;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.28rem;
+  margin: 3rem 0 0.9rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+
+h3 { font-size: 1.05rem; margin: 2rem 0 0.5rem; }
+
+p { margin: 0 0 1.05rem; }
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+
+.lede {
+  font-size: 1.14rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-bottom: 2rem;
+}
+
+.subtitle { color: var(--muted); font-style: italic; margin-top: 0; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+strong { font-weight: 600; }
+
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--paper-alt);
+  padding: 0.1em 0.34em;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+}
+
+pre {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  margin: 0 0 1.2rem;
+}
+
+pre code { background: none; border: none; padding: 0; font-size: 1em; }
+
+hr { border: none; border-top: 1px solid var(--rule); margin: 3rem 0; }
+
+/* --- Таблицы -------------------------------------------------------------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin: 0 0 1.4rem;
+}
+
+th, td { text-align: left; padding: 0.55rem 0.6rem; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+td:first-child, th:first-child { padding-left: 0; }
+td:last-child, th:last-child { padding-right: 0; }
+
+.table-scroll { overflow-x: auto; }
+
+/* --- Врезки --------------------------------------------------------------- */
+
+.callout {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 1rem 1.15rem;
+  margin: 0 0 1.4rem;
+  border-radius: 0 3px 3px 0;
+}
+
+.callout > :last-child { margin-bottom: 0; }
+.callout__label {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+
+.callout--ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.callout--ok .callout__label { color: var(--ok); }
+.callout--bad { border-left-color: var(--bad); background: var(--bad-soft); }
+.callout--bad .callout__label { color: var(--bad); }
+
+/* --- Поток шагов (threat path) -------------------------------------------- */
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: stretch;
+  margin: 0 0 1.4rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.flow__step {
+  flex: 1 1 8rem;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.55rem 0.65rem;
+  position: relative;
+}
+
+.flow__step b { display: block; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+.flow__step--bad { border-color: #e0b6b0; background: var(--bad-soft); }
+.flow__step--bad b { color: var(--bad); }
+.flow__step--good { border-color: #b6d6c3; background: var(--ok-soft); }
+.flow__step--good b { color: var(--ok); }
+
+/* --- Навигация ------------------------------------------------------------ */
+
+.lesson-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.7rem 0;
+  margin: 0 0 2.4rem;
+}
+
+.lesson-nav a { color: var(--muted); text-decoration: none; }
+.lesson-nav a:hover, .lesson-nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; }
+
+/* --- Подвал --------------------------------------------------------------- */
+
+.footer {
+  margin-top: 3.5rem;
+  padding-top: 1.2rem;
+  border-top: 2px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.footer p { margin: 0 0 0.6rem; }
+.footer strong { color: var(--ink); }
+
+/* --- Справочная карточка -------------------------------------------------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  margin: 0 0 1.4rem;
+}
+
+.card {
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  border-radius: 3px;
+  padding: 0.8rem 0.9rem;
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.card h3 { font-size: 0.82rem; margin: 0 0 0.4rem; font-family: var(--sans); }
+.card p { margin: 0 0 0.4rem; }
+.card p:last-child { margin-bottom: 0; }
+.card__meta { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+
+/* --- Печать --------------------------------------------------------------- */
+
+@media print {
+  body { padding: 0; font-size: 11pt; background: #fff; }
+  .page { max-width: none; }
+  .lesson-nav, .quiz__retry { display: none; }
+  h2 { break-after: avoid; }
+  table, pre, .callout, .flow { break-inside: avoid; }
+  a { color: var(--ink); text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: var(--muted); }
+}

@@ -1,0 +1,3 @@
+VHOST: /
+QUEUE: SendEmail_error
+INDEX: v2

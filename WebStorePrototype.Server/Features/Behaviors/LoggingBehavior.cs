@@ -5,9 +5,10 @@ namespace WebStorePrototype.Server.Features.Behaviors
 {
     public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> where TRequest : notnull
     {
-        private ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
-        public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger) {
-        
+        private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
+
+        public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
+        {
             _logger = logger;
         }
 
@@ -15,7 +16,8 @@ namespace WebStorePrototype.Server.Features.Behaviors
         {
             var requestName = typeof(TRequest).Name;
 
-            _logger.LogInformation("Handling {RequestName}: {@Request}", requestName, request);
+            // Never log the request body: it may contain verification codes, emails or phone numbers.
+            _logger.LogInformation("Handling {RequestName}", requestName);
 
             var stopwatch = Stopwatch.StartNew();
             var response = await next();

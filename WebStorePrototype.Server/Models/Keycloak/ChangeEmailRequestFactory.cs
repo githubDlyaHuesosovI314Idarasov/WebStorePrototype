@@ -4,9 +4,9 @@ namespace WebStorePrototype.Server.Models.Keycloak
 {
     public static class ChangeEmailRequestFactory
     {
-        public static ChangeEmailSpiRequest Create(String userId, String currentEmail, String newEmail)
+        public static ChangeEmailSpiRequest Create(String userId, String newEmail)
         {
-            return new ChangeEmailSpiRequest(userId, currentEmail, newEmail);
+            return new ChangeEmailSpiRequest(userId, newEmail);
         }
     }
 }

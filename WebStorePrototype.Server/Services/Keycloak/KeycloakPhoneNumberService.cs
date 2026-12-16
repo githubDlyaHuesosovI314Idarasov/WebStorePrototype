@@ -1,5 +1,4 @@
-﻿using MassTransit.Configuration;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Refit;
 using WebStorePrototype.Server.Models.Keycloak;
 using WebStorePrototype.Server.Models.Keycloak.RequestBody;

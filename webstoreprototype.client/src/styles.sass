@@ -1,7 +1,17 @@
 
-
 .input-group
   .form-control
     &:first-child
       border-top-left-radius: var(--bs-border-radius)
       border-bottom-left-radius: var(--bs-border-radius)
+
+intl-tel-input
+  display: block
+  width: 100%
+
+intl-tel-input.is-invalid input
+  border-color: var(--bs-form-invalid-border-color, #dc3545)
+
+  &:focus
+    border-color: var(--bs-form-invalid-border-color, #dc3545)
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25)

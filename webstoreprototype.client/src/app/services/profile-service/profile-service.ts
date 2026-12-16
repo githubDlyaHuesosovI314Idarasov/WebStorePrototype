@@ -1,13 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CityInfo } from '../../interfaces/city-info';
-import { StreetInfo } from '../../interfaces/street-info';
-import { AutocompleteQuery } from '../../interfaces/queryParams/autocomplete-query';
 import { ChangePasswordRequest } from '../../interfaces/forms/change-password-request';
-import { ChangeEmailRequest } from '../../interfaces/forms/change-email-request';
-import Keycloak from 'keycloak-js';
-import { ChangePhoneNumberRequest } from '../../interfaces/forms/change-phone-number-request';
+import { EmailChangeRequest } from '../../interfaces/forms/email-change-request';
+import { PhoneChangeRequest } from '../../interfaces/forms/phone-change-request';
+import { ConfirmCode } from '../../interfaces/forms/confirm-code';
+import { VerificationChannel } from '../../interfaces/forms/verification-channel';
+import { UpdateProfileRequest } from '../../interfaces/forms/update-profile-request';
 
 @Injectable({
   providedIn: 'root',
@@ -16,20 +15,41 @@ export class ProfileService {
 
   private readonly baseUrl = 'http://localhost:5000/api/profile';
   private readonly http = inject(HttpClient);
-  private readonly keycloak = inject(Keycloak);
 
+  updateProfile(request: UpdateProfileRequest) : Observable<void>{
+    return this.http.put<void>(`${this.baseUrl}/me`, request);
+  }
 
   changePassword(request: ChangePasswordRequest) : Observable<void>{
-      const token = this.keycloak
     return this.http.put<void>(`${this.baseUrl}/password-reset`, request);
   }
 
-  changeEmail(request: ChangeEmailRequest) : Observable<void>{
-    return this.http.put<void>(`${this.baseUrl}/change-email`, request)
+  requestCode(channel: VerificationChannel, target: string): Observable<void> {
+    const body = channel === 'email'
+      ? { newEmail: target }
+      : { newPhoneNumber: target };
+
+    return this.http.post<void>(`${this.baseUrl}/${channel}/request`, body);
   }
 
-  changePhoneNumber(request: ChangePhoneNumberRequest) : Observable<void>{
-    return this.http.put<void>(`${this.baseUrl}/change-phone-number`, request);
+  confirmCode(channel: VerificationChannel, code: ConfirmCode): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${channel}/confirm`, code);
+  }
+
+  requestEmailChange(request: EmailChangeRequest) : Observable<void>{
+    return this.requestCode('email', request.newEmail);
+  }
+
+  requestPhoneChange(request: PhoneChangeRequest) : Observable<void>{
+    return this.requestCode('phone', request.newPhoneNumber);
+  }
+
+  confirmEmailChange(code: ConfirmCode) : Observable<void>{
+    return this.confirmCode('email', code);
+  }
+
+  confirmPhoneChange(code: ConfirmCode) : Observable<void>{
+    return this.confirmCode('phone', code);
   }
 
 }

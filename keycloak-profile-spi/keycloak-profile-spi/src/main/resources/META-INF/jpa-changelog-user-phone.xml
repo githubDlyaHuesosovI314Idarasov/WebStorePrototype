@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="user-phone-1" author="webmarketplace">
+        <createTable tableName="USER_PHONE">
+            <column name="USER_ID" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="PHONE_NUMBER" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="USER_PHONE"
+                             columnNames="PHONE_NUMBER"
+                             constraintName="UK_USER_PHONE_PHONE_NUMBER"/>
+    </changeSet>
+
+    <!-- Phone numbers are unique per realm, and the row must not outlive its user. -->
+    <changeSet id="user-phone-2" author="webmarketplace">
+        <addColumn tableName="USER_PHONE">
+            <column name="REALM_ID" type="VARCHAR(255)"/>
+        </addColumn>
+
+        <!-- Drop rows whose user no longer exists; earlier builds did not cascade on delete. -->
+        <sql>DELETE FROM USER_PHONE WHERE USER_ID NOT IN (SELECT ID FROM USER_ENTITY)</sql>
+        <sql>UPDATE USER_PHONE
+             SET REALM_ID = (SELECT REALM_ID FROM USER_ENTITY WHERE USER_ENTITY.ID = USER_PHONE.USER_ID)</sql>
+
+        <addNotNullConstraint tableName="USER_PHONE"
+                              columnName="REALM_ID"
+                              columnDataType="VARCHAR(255)"/>
+
+        <dropUniqueConstraint tableName="USER_PHONE"
+                              constraintName="UK_USER_PHONE_PHONE_NUMBER"/>
+        <addUniqueConstraint tableName="USER_PHONE"
+                             columnNames="REALM_ID, PHONE_NUMBER"
+                             constraintName="UK_USER_PHONE_REALM_PHONE"/>
+        <addForeignKeyConstraint baseTableName="USER_PHONE"
+                                 baseColumnNames="USER_ID"
+                                 referencedTableName="USER_ENTITY"
+                                 referencedColumnNames="ID"
+                                 onDelete="CASCADE"
+                                 constraintName="FK_USER_PHONE_USER"/>
+    </changeSet>
+
+</databaseChangeLog>

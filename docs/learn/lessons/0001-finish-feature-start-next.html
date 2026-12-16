@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 01 — Выпустить фичу и открыть следующую</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+<nav class="lesson-nav">
+  <a href="0001-finish-feature-start-next.html" aria-current="page">Урок 01</a>
+  <a href="../reference/git-branch-lifecycle.html">Шпаргалка: ветки</a>
+  <a href="../MISSION.md">Миссия</a>
+</nav>
+
+<p class="eyebrow">Урок 01 · Git в Visual Studio</p>
+<h1>Выпустить фичу и открыть следующую</h1>
+<p class="lede">«Завершить ветку» — не отдельная команда. Это слияние в <code>dev</code>
+и удаление. Сначала разберём, почему у вас падает Sync, потом пройдём цикл целиком.</p>
+
+<h2>Ветка — это указатель</h2>
+
+<p>Ветка не содержит файлов. Это ярлык на коммит. Поэтому «завершить» ветку нельзя —
+можно только слить её коммиты в другую ветку и снять ярлык.</p>
+
+<p>Ваше состояние на сегодня:</p>
+
+<pre><code>5044eb3  feature/phone-change-confirmation  (локально)   ← + updateProfile
+c9bb354  origin/feature/phone-change-confirmation         ← та же работа, но старше
+   \____ e142d7f  (общий предок)</code></pre>
+
+<p><code>git status</code> говорит об этом так:</p>
+
+<pre><code>Your branch and 'origin/...' have diverged,
+and have 1 and 1 different commits each, respectively.</code></pre>
+
+<div class="callout callout--bad">
+  <span class="callout__label">Это и есть «ошибка синхронизации»</span>
+  <p>Sync в Visual Studio — это <b>pull, затем push</b>. Pull не может слить две
+  разные истории, а push запрещён, пока локальная ветка отстаёт. Сеть и пароль тут
+  ни при чём: расходятся <b>истории</b>.</p>
+</div>
+
+<h2>Почему так вышло</h2>
+
+<p>Вы отправили коммит на GitHub, а потом дополнили его локально (появился
+<code>updateProfile</code> и поля профиля). Получились два разных коммита с одним
+смыслом: старый на remote и новый у вас. Git не угадывает, какой из них «правильный».</p>
+
+<p>Правильный здесь — локальный: он содержит всё, что было в remote, плюс новую работу.
+Значит, remote надо перезаписать, но безопасно:</p>
+
+<pre><code>git push --force-with-lease</code></pre>
+
+<p><code>--force-with-lease</code> отправит только если на remote не появилось ничего
+после вашего последнего fetch. Если кто-то успел что-то запушить — команда
+откажется, и вы ничего не потеряете.</p>
+
+<div class="callout">
+  <span class="callout__label">Где это в Visual Studio</span>
+  <p><b>Git → Settings → Source Control → Git Global Settings → Enable push
+  --force-with-lease</b>. По умолчанию галочка снята. После включения принудительная
+  отправка доступна из меню отправки. Если не нашли — откройте терминал
+  (<b>Git → Open in Command Prompt</b>) и выполните команду выше.</p>
+</div>
+
+<h2>Цикл фичи: шесть шагов</h2>
+
+<div class="flow">
+  <div class="flow__step"><b>1</b>Fetch и Pull целевой ветки</div>
+  <div class="flow__step"><b>2</b>Commit и Push своей ветки</div>
+  <div class="flow__step"><b>3</b>PR в dev</div>
+  <div class="flow__step"><b>4</b>Merge PR на GitHub</div>
+  <div class="flow__step"><b>5</b>Обновить локальный dev</div>
+  <div class="flow__step flow__step--good"><b>6</b>Удалить старую, создать новую</div>
+</div>
+
+<ol>
+  <li><b>Fetch.</b> <b>Git → Fetch</b>. Посмотрите входящие коммиты в <code>dev</code>.</li>
+  <li><b>Commit и Push.</b> В окне Git Changes рабочее дерево должно быть чистым,
+  ветка — на GitHub.</li>
+  <li><b>PR.</b> <b>Git → GitHub → New Pull Request</b> (или ссылка в баннере после
+  push). Целевая ветка — <code>dev</code>, не <code>master</code>.</li>
+  <li><b>Merge.</b> На GitHub, кнопкой. Историю не переписываем.</li>
+  <li><b>Локальный dev.</b> Git Repository → двойной клик по <code>dev</code> →
+  <b>Pull</b>. Теперь <code>dev</code> содержит вашу фичу.</li>
+  <li><b>Убрать старую, открыть новую.</b> Правый клик по
+  <code>feature/phone-change-confirmation</code> → <b>Delete</b> (с удалением на
+  remote). Затем <b>Git → New Branch</b>, «Based on: <code>dev</code>», галочка
+  «Checkout branch».</li>
+</ol>
+
+<div class="callout callout--ok">
+  <span class="callout__label">Порядок, который нельзя менять</span>
+  <p>Новая ветка создаётся <b>после</b> слияния и обновления <code>dev</code>.
+  Иначе она унаследует старую базу, и расхождения вернутся.</p>
+</div>
+
+<h2>Ваш ход</h2>
+
+<p>Прежде чем идти дальше, доведите текущую ветку до состояния «готова к PR»:</p>
+
+<pre><code>git status        # рабочее дерево чистое
+git log --oneline -3
+git push --force-with-lease</code></pre>
+
+<p>Если <code>git status</code> после push пишет
+<code>Your branch is up to date with 'origin/...'</code> — синхронизация починена,
+и можно открывать PR.</p>
+
+<h2>Проверка</h2>
+
+<div id="quiz-1"></div>
+
+<footer class="footer">
+  <p><strong>Прочитайте первоисточник:</strong>
+  <a href="https://git-scm.com/book/ru/v2/Ветвление-в-Git-О-ветвлении-в-двух-словах">Pro Git, глава 3 «Ветвление в Git»</a>.
+  Достаточно раздела «О ветвлении в двух словах».</p>
+  <p><strong>Спросите меня.</strong> Я ваш преподаватель: если непонятно, почему
+  Visual Studio ведёт себя именно так, или что делать с конкретной веткой —
+  напишите в чат и покажите вывод <code>git status</code>.</p>
+  <p><strong>Дальше:</strong> <a href="../reference/git-branch-lifecycle.html">шпаргалка
+  по жизненному циклу ветки</a> — таблица действий Visual Studio и разбор
+  расхождений.</p>
+</footer>
+
+<script src="../assets/quiz.js"></script>
+<script>
+Quiz.mount('#quiz-1', {
+  label: 'Проверка урока 01',
+  questions: [
+    {
+      q: 'Что делает разработчик, когда фича-ветка готова?',
+      options: [
+        'Удаляет ветку без слияния',
+        'Переименовывает ветку в dev',
+        'Сливает ветку в dev',
+        'Копирует файлы в dev'
+      ],
+      correct: 2,
+      why: 'Готовую ветку сливают в целевую через pull request, и только после этого удаляют.'
+    },
+    {
+      q: 'Почему Visual Studio не может выполнить Sync?',
+      options: [
+        'Истории двух веток разошлись',
+        'Проект открыт не там',
+        'Сервер отключён от сети',
+        'Пароль от GitHub истёк'
+      ],
+      correct: 0,
+      why: 'Sync делает pull, затем push. Pull не сливает разошедшиеся истории, а push запрещён при отставании.'
+    },
+    {
+      q: 'Чем --force-with-lease безопаснее обычного --force?',
+      options: [
+        'Удаляет удалённую ветку перед отправкой',
+        'Создаёт резервную копию перед отправкой',
+        'Спрашивает пароль перед каждой отправкой',
+        'Сверяет удалённую ветку с ожидаемой'
+      ],
+      correct: 3,
+      why: 'Команда отправится, только если remote не изменился с момента вашего fetch, поэтому чужая работа не затрётся.'
+    }
+  ]
+});
+</script>
+
+</main>
+</body>
+</html>

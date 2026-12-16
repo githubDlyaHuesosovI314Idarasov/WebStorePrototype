@@ -1,11 +1,9 @@
-﻿using MassTransit.Configuration;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Polly;
 using Refit;
-using System.Runtime.CompilerServices;
 using WebStorePrototype.Server.Models.Keycloak;
-using WebStorePrototype.Server.Services.API.CRM;
 using WebStorePrototype.Server.Services.API.Keycloak;
 using WebStorePrototype.Server.Services.Base;
 using WebStorePrototype.Server.Services.Handlers;
@@ -24,11 +22,13 @@ namespace WebStorePrototype.Server.Extensions
             services.AddTransient<IKeycloakUserService, KeycloakUserService>();
             services.AddTransient<IKeycloakPasswordService, KeycloakPasswordService>();
             services.AddTransient<IKeycloakEmailService, KeycloakEmailService>();
+            services.AddTransient<IKeycloakPhoneService, KeycloakPhoneNumberService>();
             services.AddScoped<KeycloakAuthHandler>(); 
             services.AddIKeycloakAdminAPI();
             services.AddIKeycloakTokenAPI();
             services.AddIKeycloakPasswordAPI();
             services.AddIKeycloakEmailAPI();
+            services.AddIKeycloakPhoneAPI();
         }
 
         private static void AddKeycloakAuth(this IServiceCollection services, IConfiguration configuration)
@@ -62,7 +62,7 @@ namespace WebStorePrototype.Server.Extensions
                 var settings = serviceProvider.GetRequiredService<IOptions<KeycloakConfiguration>>().Value;
                 httpClient.BaseAddress = new Uri(settings.BaseUrl);
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
-            });
+            }).AddHttpMessageHandler<KeycloakAuthHandler>();
         }
         private static void AddIKeycloakEmailAPI(this IServiceCollection services)
         {
@@ -71,7 +71,7 @@ namespace WebStorePrototype.Server.Extensions
                 var settings = serviceProvider.GetRequiredService<IOptions<KeycloakConfiguration>>().Value;
                 httpClient.BaseAddress = new Uri(settings.BaseUrl);
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
-            });
+            }).AddHttpMessageHandler<KeycloakAuthHandler>();
         }
 
         private static void AddIKeycloakTokenAPI(this IServiceCollection services)
@@ -82,6 +82,28 @@ namespace WebStorePrototype.Server.Extensions
                 httpClient.BaseAddress = new Uri(settings.BaseUrl);
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
             });
+        }
+
+
+        private static void AddIKeycloakPhoneAPI(this IServiceCollection services)
+        {
+            services.AddRefitClient<IKeycloakPhoneAPI>()
+                .ConfigureHttpClient((serviceProvider, httpClient) =>
+                {
+                    var settings = serviceProvider.GetRequiredService<IOptions<KeycloakConfiguration>>().Value;
+                    httpClient.BaseAddress = new Uri(settings.BaseUrl);
+                    httpClient.Timeout = TimeSpan.FromSeconds(30);
+                })
+                .AddHttpMessageHandler<KeycloakAuthHandler>()
+                .AddStandardResilienceHandler(options =>
+                {
+                    // Changing a phone number is not idempotent: only timeouts and a circuit breaker,
+                    // no automatic retries. The retry strategy stays registered (its options are
+                    // validated) but never handles a failure.
+                    options.Retry.ShouldHandle = _ => PredicateResult.False();
+                    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(30);
+                    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
+                });
         }
 
 

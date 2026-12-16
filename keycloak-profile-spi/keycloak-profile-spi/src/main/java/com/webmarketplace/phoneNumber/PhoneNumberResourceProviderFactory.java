@@ -18,13 +18,12 @@ public class PhoneNumberResourceProviderFactory implements RealmResourceProvider
 
     @Override
     public String getId() {
-        return  "phone-number";
+        return "phone-number";
     }
 
     @Override
     public void init(Scope config) {}
 
     @Override
-    public void postInit(KeycloakSessionFactory arg0) {}
-    
+    public void postInit(KeycloakSessionFactory factory) {}
 }

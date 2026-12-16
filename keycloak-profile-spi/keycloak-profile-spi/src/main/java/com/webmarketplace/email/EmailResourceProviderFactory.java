@@ -6,16 +6,15 @@ import org.keycloak.services.resource.RealmResourceProvider;
 import org.keycloak.services.resource.RealmResourceProviderFactory;
 import org.keycloak.Config.Scope;
 
-public class EmailResourceProviderFactory implements RealmResourceProviderFactory{
+public class EmailResourceProviderFactory implements RealmResourceProviderFactory {
 
     @Override
-    public String getId()
-    {
+    public String getId() {
         return "email";
     }
-    
-    @Override 
-    public void init(Scope confing){}
+
+    @Override
+    public void init(Scope config) {}
 
     @Override 
     public void postInit(KeycloakSessionFactory factory) {}

@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>7ea675db-eff4-488e-9f4f-8eac5d8b2d59</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <SpaRoot>..\webstoreapp.client</SpaRoot>
+    <SpaRoot>..\webstoreprototype.client</SpaRoot>
     <SpaProxyLaunchCommand>npm start</SpaProxyLaunchCommand>
     <SpaProxyServerUrl>https://localhost:28344</SpaProxyServerUrl>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
@@ -118,7 +118,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Contracts\Contracts.csproj" />
     <ProjectReference Include="..\DAL\DAL.csproj" />
-    <ProjectReference Include="..\webstoreapp.client\webstoreprototype.client.esproj">
+    <!-- Builds the Angular project only from Visual Studio (F5 + SPA proxy).
+         CLI builds, tests and the Docker image stay free of the Node toolchain. -->
+    <ProjectReference Include="..\webstoreprototype.client\webstoreprototype.client.esproj"
+                      Condition="'$(BuildingInsideVisualStudio)' == 'true'">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>

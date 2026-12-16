@@ -2,7 +2,6 @@
 {
     public class PhoneOptions
     {
-        public String[] AllowedCountries { get; set; } = new [] { "US", "UA", "GB" };
+        public String[] AllowedRegions { get; set; } = new[] { "UA" };
     }
-    
 }

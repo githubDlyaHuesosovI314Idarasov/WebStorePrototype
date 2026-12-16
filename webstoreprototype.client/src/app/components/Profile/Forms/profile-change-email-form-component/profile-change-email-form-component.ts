@@ -1,47 +1,61 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ProfileService } from '../../../../services/profile-service/profile-service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeEmailRequest } from '../../../../interfaces/forms/change-email-request';
+import { EmailChangeRequest } from '../../../../interfaces/forms/email-change-request';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import Keycloak from 'keycloak-js';
+import { ConfirmCodeForm } from '../confirm-code-form/confirm-code-form';
+import {
+  clearPendingConfirmation,
+  readPendingConfirmation,
+} from '../../../../services/profile-service/pending-confirmation';
 
-type EmailControlName = 
-  | 'currentEmail'
+type EmailControlName =
   | 'newEmail'
   | 'confirmNewEmail';
 
 type MessageType = 'success' | 'danger' | 'warning';
+type Step = 'request' | 'confirm';
+
+interface ApiProblem {
+  title?: string;
+  code?: string;
+  extensions?: {
+    code?: string;
+  };
+}
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ConfirmCodeForm],
   selector: 'app-profile-change-email-form-component',
   styleUrl: './profile-change-email-form-component.css',
   templateUrl: './profile-change-email-form-component.html',
 })
 
-export class ProfileChangeEmailFormComponent {
+export class ProfileChangeEmailFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly profileApi = inject(ProfileService);
+  private readonly keycloak = inject(Keycloak);
 
   formMessage = '';
   messageType: MessageType = 'warning';
   isSubmitting = false;
+  step: Step = 'request';
+  pendingTarget = '';
+  pendingCode = '';
   private serverErrors: Partial<Record<EmailControlName, string>> = {};
 
   readonly form = this.fb.nonNullable.group({
-    currentEmail: ['', [Validators.required, Validators.email]],
     newEmail: ['', [Validators.required, Validators.email]],
     confirmNewEmail: ['', [Validators.required, Validators.email]]
   },
   {
-    validators: this.emailMatchValidator  
+    validators: this.emailMatchValidator
   });
+
   constructor() {
-    this.form.controls.currentEmail.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.clearServerError('currentEmail'));
-    
     this.form.controls.newEmail.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.clearServerError('newEmail'));
@@ -49,6 +63,15 @@ export class ProfileChangeEmailFormComponent {
       this.form.controls.confirmNewEmail.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.clearServerError('confirmNewEmail'));
+  }
+
+  ngOnInit(): void {
+    const pending = readPendingConfirmation('email');
+    if (pending) {
+      this.pendingTarget = pending.target;
+      this.pendingCode = pending.code;
+      this.step = 'confirm';
+    }
   }
 
   getFieldError(controlName: EmailControlName){
@@ -65,8 +88,6 @@ export class ProfileChangeEmailFormComponent {
 
     if(control.hasError('required')) {
       switch(controlName){
-        case 'currentEmail':
-          return 'Current Email is required.';
         case 'newEmail':
           return 'New Email is required.';
         case 'confirmNewEmail':
@@ -90,11 +111,6 @@ export class ProfileChangeEmailFormComponent {
       return;
     }
 
-    if(this.form.invalid){
-      this.form.markAllAsTouched();
-      return;
-    }
-
     this.formMessage = '';
     this.serverErrors = {};
 
@@ -106,11 +122,11 @@ export class ProfileChangeEmailFormComponent {
       return;
     }
 
-    const { currentEmail, newEmail } = this.form.getRawValue();
-    const request: ChangeEmailRequest = {currentEmail, newEmail};
+    const { newEmail } = this.form.getRawValue();
+    const request: EmailChangeRequest = { newEmail };
     this.isSubmitting = true;
 
-    this.profileApi.changeEmail(request)
+    this.profileApi.requestEmailChange(request)
       .pipe(
         finalize(() => {
             this.isSubmitting = false;
@@ -120,9 +136,10 @@ export class ProfileChangeEmailFormComponent {
         next: () => {
           this.form.reset();
           this.serverErrors = {};
-
-          this.messageType = 'success';
-          this.formMessage = 'Email changed successfully';
+          this.formMessage = '';
+          this.pendingTarget = newEmail;
+          this.pendingCode = '';
+          this.step = 'confirm';
         },
         error: (error: HttpErrorResponse) => {
           this.messageType = 'danger';
@@ -130,7 +147,24 @@ export class ProfileChangeEmailFormComponent {
         }
       })
   }
-  
+
+  onConfirmed(): void {
+    clearPendingConfirmation();
+    this.step = 'request';
+    this.pendingTarget = '';
+    this.pendingCode = '';
+    this.messageType = 'success';
+    this.formMessage = 'Email changed successfully.';
+  }
+
+  onCancelConfirm(): void {
+    clearPendingConfirmation();
+    this.step = 'request';
+    this.pendingTarget = '';
+    this.pendingCode = '';
+    this.formMessage = '';
+  }
+
   private clearServerError(controlName: EmailControlName){
     delete this.serverErrors[controlName];
     this.formMessage = '';
@@ -139,7 +173,7 @@ export class ProfileChangeEmailFormComponent {
   private emailMatchValidator(control: AbstractControl) : ValidationErrors | null{
     const newEmail = control.get('newEmail')?.value;
     const confirmNewEmail = control.get('confirmNewEmail')?.value;
-  
+
     if(!newEmail || !confirmNewEmail) {
       return null;
     }
@@ -147,32 +181,53 @@ export class ProfileChangeEmailFormComponent {
     return newEmail === confirmNewEmail ? null : { emailMismatch: true }
   }
 
+  private getErrorCode(error: HttpErrorResponse): string | undefined {
+    const problem = error.error as ApiProblem | null | undefined;
+    return problem?.title ?? problem?.code ?? problem?.extensions?.code;
+  }
+
+  private startReauth(): void {
+    void this.keycloak.login({ prompt: 'login' }).catch(() => {
+      this.messageType = 'danger';
+      this.formMessage = 'Could not start sign-in. Please try again.';
+    });
+  }
+
   private getErrorMessage(error: HttpErrorResponse): string {
-    const code = error.error?.code ?? error.error?.extensions?.code;
+    const code = this.getErrorCode(error);
 
     switch(code)
     {
-      case 'INVALID_CURRENT_EMAIL':
-        this.serverErrors.currentEmail = 'Currrent email address is incorrect';
-        this.form.controls.currentEmail.markAllAsTouched();
-        return 'Invalid current email';
+      case 'REAUTH_REQUIRED':
+        this.startReauth();
+        return 'For your security, sign in again to continue.';
       case 'EMAIL_ALREADY_EXISTS':
-        this.serverErrors.newEmail = 'This email address is already in use'; 
+        this.serverErrors.newEmail = 'This email address is already in use';
         this.form.controls.newEmail.markAllAsTouched();
         return 'Email is already in use';
-      case 'INVALID_REQUEST':
-        return 'The email change request is invalid. Check the valid data.'
+      case 'INVALID_EMAIL':
+        return 'The email change request is invalid. Check the entered data.'
+      case 'TOO_MANY_REQUESTS':
+        return 'Please wait before requesting a new code.';
+      case 'DAILY_LIMIT_EXCEEDED':
+        return 'Daily limit reached. Try again tomorrow.';
       case 'USER_NOT_FOUND':
         return 'The user account could not be found';
       case 'USER_UNAVAILABLE':
         return 'The user account is currently unavailable';
-      default: 
+      default:
         if(error.status === 0){
           return 'Unable to connect to the server. Check your network connection.';
         }
         if(error.status === 401){
           return 'Your session is expired. Please sign in again.';
-        }        
+        }
+        if(error.status === 403){
+          return 'This action requires a fresh sign-in. Please sign in again.';
+        }
+        if(error.status === 429){
+          return 'Too many requests. Please try again later.';
+        }
         if(error.status >= 500){
           return 'A server error occured. Please try again later.';
         }

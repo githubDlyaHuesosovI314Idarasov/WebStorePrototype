@@ -45,7 +45,22 @@ try
 
     builder.Services.AddSignalR();
     builder.Services.AddValidationBehavior();
-    builder.Services.AddSwaggerGen();
+    builder.Services.AddSwaggerGen(options =>
+    {
+        options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = Microsoft.OpenApi.ParameterLocation.Header,
+            Description = "Keycloak access token."
+        });
+        options.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement
+        {
+            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document, null)] = new List<String>()
+        });
+    });
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddMemoryCache();
     builder.Services.AddHybridCache( options =>
@@ -56,11 +71,21 @@ try
             Expiration = TimeSpan.FromMinutes(5),
         };
     });
-    builder.Services.AddStackExchangeRedisCache(x => x.ConfigurationOptions = new ConfigurationOptions()
+    var redisEndpoint = builder.Configuration["Redis:Endpoint"];
+    if (!String.IsNullOrWhiteSpace(redisEndpoint))
     {
-        EndPoints = { builder.Configuration.GetSection("Redis:Endpoint").Value! },
-        Password = builder.Configuration.GetSection("Redis:Password").Value
-    });
+        builder.Services.AddStackExchangeRedisCache(x => x.ConfigurationOptions = new ConfigurationOptions()
+        {
+            EndPoints = { redisEndpoint },
+            Password = builder.Configuration["Redis:Password"]
+        });
+    }
+    else
+    {
+        // Local development without Redis configuration still starts; verification codes
+        // that need Redis fail only when the feature is actually used.
+        builder.Services.AddDistributedMemoryCache();
+    }
     builder.Services.Configure<RabbitMQSettings>(builder.Configuration.GetSection("RabbitMQ"));
     builder.Services.Configure<CookieOptions>(options =>
     {
@@ -74,6 +99,8 @@ try
     builder.Services.AddKeycloakAPIServices(builder.Configuration);
     builder.Services.AddGeocodingAPIServices(builder.Configuration);
     builder.Services.AddRedisService(builder.Configuration);   
+    builder.Services.AddVerificationServices(builder.Configuration, builder.Environment);
+    builder.Services.AddPhoneRateLimiting();
     builder.Services.AddCRMServices(builder.Configuration);
     builder.Services.AddLiqPayApiServices(builder.Configuration);
     builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
@@ -93,6 +120,19 @@ try
     builder.Services.AddMassTransit(config =>
     {
         config.AddConsumers(typeof(Program).Assembly);
+
+        // Bounded retries for email only. SMS delivery is not idempotent and is never retried.
+        config.AddConfigureEndpointsCallback((context, name, cfg) =>
+        {
+            if (name.Contains("email", StringComparison.OrdinalIgnoreCase))
+            {
+                cfg.UseMessageRetry(retry => retry.Exponential(
+                    retryLimit: 3,
+                    minInterval: TimeSpan.FromSeconds(1),
+                    maxInterval: TimeSpan.FromSeconds(10),
+                    intervalDelta: TimeSpan.FromSeconds(2)));
+            }
+        });
 
         config.UsingRabbitMq((context, cfg) =>
         {
@@ -118,7 +158,6 @@ try
     builder.Services.AddSignalR();
 
 
-    if (builder.Environment.IsDevelopment())
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddExternalWebStoreDBLocalContext(builder.Configuration);  // for local development dbs
@@ -156,6 +195,7 @@ try
     app.UseHttpsRedirection();
 
     app.UseAuthentication();
+    app.UseRateLimiter();
     app.UseAuthorization();
 
     app.MapControllers();

@@ -8,7 +8,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.keycloak.common.ClientConnection;
@@ -22,10 +21,8 @@ import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
 import org.keycloak.models.credential.PasswordCredentialModel;
 import org.keycloak.models.UserCredentialModel;
-import org.keycloak.services.managers.BruteForceProtector;
 import org.keycloak.services.resource.RealmResourceProvider;
 
-import com.webmarketplace.common.PasswordGuard;
 import com.webmarketplace.common.ServiceCaller;
 import com.webmarketplace.common.SpiErrorResponse;
 
@@ -45,7 +42,7 @@ public class PasswordResourceProvider implements RealmResourceProvider {
     public Response changePassword(ChangePasswordRequest request) {
 
         if (!ServiceCaller.isAuthorized(session)) {
-            return Response.status(Response.Status.UNAUTHORIZED).build();
+            return error(Response.Status.UNAUTHORIZED, "UNAUTHORIZED", "Unauthorized.");
         }
         if (isBadRequest(request)) {
             return error(Response.Status.BAD_REQUEST,"INVALID_REQUEST","Invalid request.");
@@ -76,8 +73,9 @@ public class PasswordResourceProvider implements RealmResourceProvider {
 
         String keepSid = request.sessionId();
 
+        // Keep the caller's session when it is known; otherwise end every session.
         session.sessions().getUserSessionsStream(realm, user)
-            .filter(s -> !isBlank(keepSid) || !s.getId().equals(keepSid))
+            .filter(s -> isBlank(keepSid) || !s.getId().equals(keepSid))
             .collect(Collectors.toList())
             .forEach(s -> session.sessions().removeUserSession(realm, s));
         event.success();
@@ -85,10 +83,7 @@ public class PasswordResourceProvider implements RealmResourceProvider {
     }
 
     private boolean isBadRequest(ChangePasswordRequest request){
-        if(request == null || isBlank(request.userId()) || isBlank(request.newPassword())){
-            return true;
-        }
-        return false;
+        return request == null || isBlank(request.userId()) || isBlank(request.newPassword());
     }
 
     private static boolean isBlank(String s){

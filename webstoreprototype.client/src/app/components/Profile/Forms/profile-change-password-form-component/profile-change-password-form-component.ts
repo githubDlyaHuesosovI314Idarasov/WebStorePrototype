@@ -2,13 +2,11 @@ import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ProfileService } from '../../../../services/profile-service/profile-service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeEmailRequest } from '../../../../interfaces/forms/change-email-request';
 import { ChangePasswordRequest } from '../../../../interfaces/forms/change-password-request';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
 type PasswordControlName = 
-  | 'currentPassword'
   | 'newPassword'
   | 'confirmNewPassword';
 
@@ -31,7 +29,6 @@ export class ProfileChangePasswordFormComponent {
   private serverErrors: Partial<Record<PasswordControlName, string>> = {};
 
   readonly form = this.fb.nonNullable.group({
-    currentPassword: ['', [Validators.required]],
     newPassword: ['', [Validators.required, Validators.minLength(8)]],
     confirmNewPassword: ['', [Validators.required]]
   }, 
@@ -39,10 +36,6 @@ export class ProfileChangePasswordFormComponent {
     validators: this.passwordMatchValidator
   });  
   constructor(){
-    this.form.controls.currentPassword.valueChanges
-    .pipe(takeUntilDestroyed())
-    .subscribe(() => this.clearServerError('currentPassword'));
-
     this.form.controls.newPassword.valueChanges
     .pipe(takeUntilDestroyed())
     .subscribe(() => this.clearServerError('newPassword'));
@@ -77,8 +70,6 @@ export class ProfileChangePasswordFormComponent {
 
     if(control.hasError('required')){
       switch(controlName){
-        case 'currentPassword':
-          return 'Current password is required';
         case 'newPassword':
           return 'New Password is required';
         case 'confirmNewPassword':
@@ -106,10 +97,6 @@ export class ProfileChangePasswordFormComponent {
 
     switch(code)
     {
-      case 'INVALID_CURRENT_PASSWORD':
-        this.serverErrors.currentPassword = 'The current password is incorrect.';
-        this.form.controls.currentPassword.markAsTouched();
-        return 'Password was not changed. Check your current password.';
       case 'INVALID_REQUEST': 
         return 'The password change request is invalid. Check the entered data.';
       case 'USER_NOT_FOUND':
@@ -145,8 +132,8 @@ export class ProfileChangePasswordFormComponent {
       
       return;
     }
-    const {currentPassword, newPassword} = this.form.getRawValue();
-    const request: ChangePasswordRequest = {currentPassword, newPassword}
+    const {newPassword} = this.form.getRawValue();
+    const request: ChangePasswordRequest = {newPassword}
     this.isSubmitting = true;
 
     this.profileApi.changePassword(request)

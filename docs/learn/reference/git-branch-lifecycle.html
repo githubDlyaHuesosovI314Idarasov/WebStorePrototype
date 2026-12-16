@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шпаргалка — жизненный цикл ветки</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+<nav class="lesson-nav">
+  <a href="../lessons/0001-finish-feature-start-next.html">Урок 01</a>
+  <a href="git-branch-lifecycle.html" aria-current="page">Шпаргалка: ветки</a>
+  <a href="../MISSION.md">Миссия</a>
+</nav>
+
+<p class="eyebrow">Справочник · печатать и держать рядом</p>
+<h1>Жизненный цикл ветки</h1>
+<p class="lede">Один цикл: создать от <code>dev</code> → работать → PR → слить → удалить.
+Всё остальное — отклонения от цикла.</p>
+
+<h2>Действие в Visual Studio ↔ команда</h2>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>Что сделать</th><th>Visual Studio</th><th>Команда</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Создать ветку</td><td><b>Git → New Branch</b>, «Based on: dev», галочка «Checkout branch»</td><td><code>git switch -c feature/x dev</code></td></tr>
+    <tr><td>Переключиться</td><td>Git Repository → двойной клик по ветке</td><td><code>git switch dev</code></td></tr>
+    <tr><td>Забрать чужие коммиты</td><td><b>Git → Fetch</b>, потом <b>Pull</b></td><td><code>git fetch</code>, <code>git pull</code></td></tr>
+    <tr><td>Отправить свои</td><td><b>Git → Push</b></td><td><code>git push</code></td></tr>
+    <tr><td>Сделать PR</td><td><b>Git → GitHub → New Pull Request</b></td><td>—</td></tr>
+    <tr><td>Удалить ветку</td><td>Git Repository → правый клик → <b>Delete</b> (+ удалить на remote)</td><td><code>git branch -d feature/x</code></td></tr>
+    <tr><td>Проверить состояние</td><td>Git Changes: индикатор входящих/исходящих</td><td><code>git status</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Чек-лист «выпустить фичу»</h2>
+
+<ol>
+  <li><b>Fetch.</b> Есть ли входящие коммиты в целевую ветку?</li>
+  <li><b>Commit + Push.</b> Рабочее дерево чистое, ветка на GitHub.</li>
+  <li><b>PR в <code>dev</code>.</b> Описание: что изменилось, что проверено.</li>
+  <li><b>Merge PR.</b> На GitHub, кнопкой. Историю проекта не переписываем.</li>
+  <li><b>Обновить локальный <code>dev</code>.</b> Переключиться на <code>dev</code> → Pull.</li>
+  <li><b>Удалить старую ветку.</b> И локально, и на remote.</li>
+  <li><b>Новая ветка от <code>dev</code>.</b> Только теперь, не раньше.</li>
+</ol>
+
+<div class="callout">
+  <span class="callout__label">Порядок важен</span>
+  <p>Новую ветку создают <b>после</b> слияния и обновления <code>dev</code>. Если
+  создать её раньше, она унаследует старую базу, и вы снова будете разбирать
+  расхождения.</p>
+</div>
+
+<h2>Диагностика расхождений</h2>
+
+<p>Смотрите на строку <code>git status</code> (или индикатор в Git Changes):</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>Состояние</th><th>Что значит</th><th>Что делать</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ahead by N</code></td>
+      <td>Только ваши новые коммиты</td>
+      <td>Push</td>
+    </tr>
+    <tr>
+      <td><code>behind by N</code></td>
+      <td>Только чужие новые коммиты</td>
+      <td>Pull</td>
+    </tr>
+    <tr>
+      <td><code>diverged, N and M</code></td>
+      <td>Обе стороны добавили коммиты после общего предка</td>
+      <td>См. ниже</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Ветка разошлась</h3>
+
+<p>Выберите по смыслу, а не по привычке:</p>
+
+<div class="card-grid">
+  <div class="card">
+    <p class="card__meta">Remote — старая версия вашего же коммита</p>
+    <h3>Force-with-lease</h3>
+    <p>Локальная история точнее. Перезаписываем remote, но с проверкой, что там
+    ничего не появилось после вашего fetch.</p>
+    <p><code>git push --force-with-lease</code></p>
+  </div>
+  <div class="card">
+    <p class="card__meta">На remote есть работа, которой нет у вас</p>
+    <h3>Merge</h3>
+    <p>Забираем чужое к себе, разрешаем конфликты, получаем merge-коммит.
+    Ничего не теряется, история честная.</p>
+    <p><code>git pull --no-rebase</code></p>
+  </div>
+  <div class="card">
+    <p class="card__meta">Ваши коммиты ещё никто не видел</p>
+    <h3>Rebase</h3>
+    <p>Переносим свои коммиты поверх remote, история становится линейной.
+    Меняет хеши — только для личных веток.</p>
+    <p><code>git pull --rebase</code></p>
+  </div>
+</div>
+
+<div class="callout callout--bad">
+  <span class="callout__label">Никогда</span>
+  <p><code>git push --force</code> в <code>dev</code> или <code>master</code>.
+  Он затирает чужие коммиты без проверки. Для личной ветки — только
+  <code>--force-with-lease</code>.</p>
+</div>
+
+<h2>Настройки Visual Studio, которые убирают половину ошибок</h2>
+
+<p><b>Git → Settings → Source Control → Git Global Settings:</b></p>
+
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Настройка</th><th>Значение</th><th>Зачем</th></tr></thead>
+  <tbody>
+    <tr><td>Prune remote branches during fetch</td><td>True</td><td>Удалённые ветки исчезают из списка после удаления на GitHub</td></tr>
+    <tr><td>Rebase local branch when pulling</td><td>True</td><td>Pull не плодит merge-коммиты; для личных веток безопасно</td></tr>
+    <tr><td>Enable push --force-with-lease</td><td>True</td><td>Разрешает принудительную отправку с защитой (по умолчанию выключено)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Словарь</h2>
+
+<div class="table-scroll">
+<table>
+  <tbody>
+    <tr><td><b>Ветка</b></td><td>Подвижный указатель на коммит. Создание ветки ничего не копирует.</td></tr>
+    <tr><td><b>upstream</b></td><td>Удалённая ветка, за которой следит локальная (<code>origin/feature/x</code>).</td></tr>
+    <tr><td><b>fetch</b></td><td>Скачать состояние remote, не трогая ваши файлы.</td></tr>
+    <tr><td><b>pull</b></td><td><code>fetch</code> + merge (или rebase) в текущую ветку.</td></tr>
+    <tr><td><b>sync</b></td><td>В Visual Studio: pull, затем push. Падает, если ветки разошлись.</td></tr>
+    <tr><td><b>PR</b></td><td>Запрос на слияние ветки в целевую. Место для проверки и обсуждения.</td></tr>
+    <tr><td><b>force-with-lease</b></td><td>Перезапись remote, только если он не изменился с момента вашего fetch.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer class="footer">
+  <p><strong>Первоисточник:</strong>
+  <a href="https://git-scm.com/book/ru/v2/Ветвление-в-Git-О-ветвлении-в-двух-словах">Pro Git, глава 3</a>.</p>
+  <p><strong>Спросите преподавателя.</strong> Если непонятно, почему у вас именно
+  такое состояние — покажите вывод <code>git status</code>, и мы разберём.</p>
+</footer>
+
+</main>
+</body>
+</html>

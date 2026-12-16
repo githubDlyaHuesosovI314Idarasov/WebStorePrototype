@@ -30,7 +30,7 @@ namespace WebStorePrototype.Server.Features.Keycloak.Commands
             var user = await mediator.Send(new GetUserQuery(command.UserId), ct);
             var oldEmail = user?.Email ?? String.Empty;
 
-            var response = await emailService.ChangeEmailAsync(new ChangeEmailSpiRequest(command.UserId, oldEmail, newEmail!), ct);
+            var response = await emailService.ChangeEmailAsync(new ChangeEmailSpiRequest(command.UserId, newEmail!), ct);
             var result = await SpiResult.FromTask(response, logger, "EMAIL_CHANGE_FAILED");
             if (!result.IsSuccess)
             {

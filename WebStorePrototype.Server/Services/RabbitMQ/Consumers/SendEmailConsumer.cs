@@ -11,7 +11,7 @@ namespace WebStorePrototype.Server.Services.RabbitMQ.Consumers
         {
             var (subject, body) = NotificationTemplates.Email(context.Message.Template, context.Message.Data);
             await gateway.SendAsync(context.Message.To, subject, body, context.CancellationToken);
-            logger.LogInformation($"Email sent. Template: {context.Message.Template}");
+            logger.LogInformation("Email sent. Template: {Template}", context.Message.Template);
         }
     }
 }

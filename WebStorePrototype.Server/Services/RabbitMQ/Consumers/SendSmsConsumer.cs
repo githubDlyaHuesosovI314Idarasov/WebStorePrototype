@@ -10,7 +10,7 @@ namespace WebStorePrototype.Server.Services.RabbitMQ.Consumers
         public async Task Consume(ConsumeContext<SendSmsMessage> context)
         {
             await gateway.SendAsync(context.Message.To, NotificationTemplates.Sms(context.Message.Template, context.Message.Data), context.CancellationToken);
-            logger.LogInformation($"SMS sent. Template: {context.Message.Template}");
+            logger.LogInformation("SMS sent. Template: {Template}", context.Message.Template);
         }
     }
 }

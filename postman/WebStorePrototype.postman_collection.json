@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "WebStorePrototype — profile & phone",
+    "description": "Phone change uses the request/confirm flow. Set baseUrl and accessToken as collection variables. Never commit real tokens or phone numbers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Get current profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profile/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "profile", "me"]
+        }
+      }
+    },
+    {
+      "name": "Request phone change",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200 or a documented error', function () {",
+              "  pm.expect([200, 400, 403, 429]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"newPhoneNumber\": \"+380000000000\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/profile/phone/request",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "profile", "phone", "request"]
+        }
+      }
+    },
+    {
+      "name": "Confirm phone change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"000000\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/profile/phone/confirm",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "profile", "phone", "confirm"]
+        }
+      }
+    }
+  ]
+}

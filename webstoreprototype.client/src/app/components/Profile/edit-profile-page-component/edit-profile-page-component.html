@@ -23,6 +23,21 @@
             </div>
         </div>
         <div class="row mb-4 ms-lg-4 ms-md-0">
+            <label class="form-label">Phone Number</label>
+            <div class="col-lg-5 col-md-7">
+                <intl-tel-input
+                    formControlName="phoneNumber"
+                    initialCountry="ua"
+                    containerClass="w-100"
+                    [separateDialCode]="true"
+                    [loadUtils]="loadUtils"
+                    [inputAttributes]="phoneInputAttributes"></intl-tel-input>
+            </div>
+            <div class="col-lg-3 col-md-4 ms-auto me-4 d-none d-md-block">
+                <app-profile-change-phone-number-component></app-profile-change-phone-number-component>
+            </div>
+        </div>
+        <div class="row mb-4 ms-lg-4 ms-md-0">
             <div class="col-lg-5 col-md-12">
                 <label class="form-label">First Name</label> 
                 <input class="form-control" type="text" formControlName="firstName"/> 
@@ -40,12 +55,7 @@
                 <input class="form-control" type="text" formControlName="thirdName"/> 
             </div>
         </div>
-        <div class="row mb-4 ms-lg-4 ms-md-0">
-            <div class="col-lg-5 col-md-12">
-                <label class="form-label">Phone Number</label>
-                <input class="form-control" type="text" formControlName="phoneNumber" />
-            </div>
-        </div>
+        
    
         <div class="row d-block d-md-none mb-4">
             <div class="col">
@@ -55,6 +65,11 @@
         <div class="row d-block d-md-none mb-4">
             <div class="col">
                 <app-profile-change-email-component></app-profile-change-email-component>
+            </div>
+        </div>
+        <div class="row d-block d-md-none mb-4">
+            <div class="col">
+                <app-profile-change-phone-number-component></app-profile-change-phone-number-component>
             </div>
         </div>
 

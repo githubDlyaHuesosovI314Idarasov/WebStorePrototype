@@ -11,6 +11,8 @@
 
 <nav class="lesson-nav">
   <a href="0001-finish-feature-start-next.html" aria-current="page">Урок 01</a>
+  <a href="0002-merge-branches.html">Урок 02</a>
+  <a href="0003-sync-or-pull-after-merge.html">Урок 03</a>
   <a href="../reference/git-branch-lifecycle.html">Шпаргалка: ветки</a>
   <a href="../MISSION.md">Миссия</a>
 </nav>
@@ -59,38 +61,51 @@ and have 1 and 1 different commits each, respectively.</code></pre>
 откажется, и вы ничего не потеряете.</p>
 
 <div class="callout">
-  <span class="callout__label">Где это в Visual Studio</span>
-  <p><b>Git → Settings → Source Control → Git Global Settings → Enable push
-  --force-with-lease</b>. По умолчанию галочка снята. После включения принудительная
-  отправка доступна из меню отправки. Если не нашли — откройте терминал
-  (<b>Git → Open in Command Prompt</b>) и выполните команду выше.</p>
+  <span class="callout__label">Где это в Visual Studio (русские подписи)</span>
+  <p><b>Git → Настройки → Глобальная конфигурация Git</b>, галочка
+  <b>«Enable push --force-with-lease»</b> (ищите по слову <code>force-with-lease</code>).
+  По умолчанию она снята. После включения принудительная отправка доступна из меню
+  отправки. Если не нашли — откройте терминал
+  (<b>Git → Открыть в командной строке</b>) и выполните команду выше.</p>
 </div>
 
 <h2>Цикл фичи: шесть шагов</h2>
 
 <div class="flow">
-  <div class="flow__step"><b>1</b>Fetch и Pull целевой ветки</div>
-  <div class="flow__step"><b>2</b>Commit и Push своей ветки</div>
-  <div class="flow__step"><b>3</b>PR в dev</div>
-  <div class="flow__step"><b>4</b>Merge PR на GitHub</div>
+  <div class="flow__step"><b>1</b>Принести и вытянуть целевую ветку</div>
+  <div class="flow__step"><b>2</b>Зафиксировать и отправить свою ветку</div>
+  <div class="flow__step"><b>3</b>Запрос на вытягивание в dev</div>
+  <div class="flow__step"><b>4</b>Слияние PR на GitHub</div>
   <div class="flow__step"><b>5</b>Обновить локальный dev</div>
   <div class="flow__step flow__step--good"><b>6</b>Удалить старую, создать новую</div>
 </div>
 
 <ol>
-  <li><b>Fetch.</b> <b>Git → Fetch</b>. Посмотрите входящие коммиты в <code>dev</code>.</li>
-  <li><b>Commit и Push.</b> В окне Git Changes рабочее дерево должно быть чистым,
-  ветка — на GitHub.</li>
-  <li><b>PR.</b> <b>Git → GitHub → New Pull Request</b> (или ссылка в баннере после
-  push). Целевая ветка — <code>dev</code>, не <code>master</code>.</li>
-  <li><b>Merge.</b> На GitHub, кнопкой. Историю не переписываем.</li>
-  <li><b>Локальный dev.</b> Git Repository → двойной клик по <code>dev</code> →
-  <b>Pull</b>. Теперь <code>dev</code> содержит вашу фичу.</li>
+  <li><b>Принести</b> (<i>Fetch</i>). <b>Git → Принести</b> (или кнопка в окне
+  «Изменения Git»). Посмотрите входящие коммиты в <code>dev</code>.</li>
+  <li><b>Зафиксировать и отправить</b> (<i>Commit и Push</i>). В окне «Изменения Git»
+  рабочее дерево должно быть чистым, ветка — на GitHub.</li>
+  <li><b>Запрос на вытягивание</b> (<i>Pull Request</i>).
+  <b>Git → GitHub → Создать запрос на вытягивание</b> (или ссылка «создать в Visual
+  Studio» в баннере после отправки). Целевая ветка — <code>dev</code>, не
+  <code>master</code>.</li>
+  <li><b>Слияние</b> PR. На GitHub, кнопкой. Историю не переписываем.</li>
+  <li><b>Локальный dev.</b> Окно «Репозиторий Git» → двойной клик по
+  <code>dev</code> (он извлечётся) → <b>Вытянуть</b> (<i>Pull</i>). Теперь
+  <code>dev</code> содержит вашу фичу.</li>
   <li><b>Убрать старую, открыть новую.</b> Правый клик по
-  <code>feature/phone-change-confirmation</code> → <b>Delete</b> (с удалением на
-  remote). Затем <b>Git → New Branch</b>, «Based on: <code>dev</code>», галочка
-  «Checkout branch».</li>
+  <code>feature/phone-change-confirmation</code> → <b>Удалить</b>, затем
+  <b>Удалить ветвь из удаленного расположения</b> (или в диалоге удаления отметьте
+  удаление на remote). Затем <b>Git → Создать ветвь</b>: «На основе: <code>dev</code>»,
+  галочка «Извлечь ветвь».</li>
 </ol>
+
+<div class="callout">
+  <span class="callout__label">Слова, которые сбивают с толку</span>
+  <p>В русской Visual Studio <b>Принести</b> — это <i>Fetch</i> (скачать состояние
+  сервера), а <b>Извлечь</b> — это <i>Checkout</i> (переключиться на ветку). Это
+  разные операции, хотя слова похожи.</p>
+</div>
 
 <div class="callout callout--ok">
   <span class="callout__label">Порядок, который нельзя менять</span>
@@ -121,9 +136,9 @@ git push --force-with-lease</code></pre>
   <p><strong>Спросите меня.</strong> Я ваш преподаватель: если непонятно, почему
   Visual Studio ведёт себя именно так, или что делать с конкретной веткой —
   напишите в чат и покажите вывод <code>git status</code>.</p>
-  <p><strong>Дальше:</strong> <a href="../reference/git-branch-lifecycle.html">шпаргалка
-  по жизненному циклу ветки</a> — таблица действий Visual Studio и разбор
-  расхождений.</p>
+  <p><strong>Дальше:</strong> <a href="0002-merge-branches.html">урок 02 — слияние
+  ветвей</a> и <a href="../reference/git-branch-lifecycle.html">шпаргалка по
+  жизненному циклу ветки</a>.</p>
 </footer>
 
 <script src="../assets/quiz.js"></script>

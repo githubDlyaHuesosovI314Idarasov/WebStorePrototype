@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 02 — Слияние ветвей: через PR и локально</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+<nav class="lesson-nav">
+  <a href="0001-finish-feature-start-next.html">Урок 01</a>
+  <a href="0002-merge-branches.html" aria-current="page">Урок 02</a>
+  <a href="0003-sync-or-pull-after-merge.html">Урок 03</a>
+  <a href="../reference/git-branch-lifecycle.html">Шпаргалка: ветки</a>
+  <a href="../MISSION.md">Миссия</a>
+</nav>
+
+<p class="eyebrow">Урок 02 · Git в Visual Studio</p>
+<h1>Слияние ветвей: куда что вливается</h1>
+<p class="lede">Слияние всегда идёт в одну сторону: из ветки-источника в ветку, на
+которой вы стоите. В проекте главная дверь в <code>dev</code> — запрос на
+вытягивание; локальное слияние нужно, чтобы догнать свою ветку.</p>
+
+<h2>Правило направления</h2>
+
+<p>В русской Visual Studio пункт контекстного меню звучит так:</p>
+
+<pre><code>Объединить ветвь "feature/x" с ветвью "dev"</code></pre>
+
+<p>Читайте это как «влить <i>feature/x</i> в <i>dev</i>». Первая ветка — та, по
+которой вы щёлкнули правой кнопкой (источник). Вторая — та, которая сейчас
+извлечена (приёмник).</p>
+
+<div class="flow">
+  <div class="flow__step"><b>Источник</b>feature/x — откуда берём</div>
+  <div class="flow__step flow__step--good"><b>Приёмник</b>dev — вы стоите здесь</div>
+</div>
+
+<p>В git то же самое: сначала встаньте на приёмник, потом вливайте источник.</p>
+
+<pre><code>git switch dev
+git merge feature/x</code></pre>
+
+<div class="callout">
+  <span class="callout__label">Проверка перед нажатием</span>
+  <p>Посмотрите на выделенную ветку в окне «Репозиторий Git». Если выделена не та,
+  что должна принимать изменения, — сначала переключитесь (двойной клик →
+  «Извлечь»).</p>
+</div>
+
+<h2>Способ 1: запрос на вытягивание (для <code>dev</code>)</h2>
+
+<p>Так делают в этом проекте: слияние происходит на GitHub, после проверки PR.</p>
+
+<ol>
+  <li>Отправьте фичу (<b>Отправить</b>).</li>
+  <li><b>Git → GitHub → Создать запрос на вытягивание</b>. Целевая ветка —
+  <code>dev</code>.</li>
+  <li>На GitHub нажмите слияние PR.</li>
+  <li>Локально: двойной клик по <code>dev</code> → <b>Вытянуть</b>
+  (<i>Pull</i>).</li>
+</ol>
+
+<p>Локально ничего сливать не нужно — <code>dev</code> уже обновлён.</p>
+
+<h2>Способ 2: локальное слияние в Visual Studio</h2>
+
+<ol>
+  <li>Двойной клик по <code>dev</code> — вы на приёмнике.</li>
+  <li><b>Вытянуть</b>, чтобы <code>dev</code> был свежим.</li>
+  <li>Правый клик по <code>feature/x</code> → <b>Объединить ветвь
+  "feature/x" с ветвью "dev"</b>.</li>
+  <li>Если конфликтов нет, Visual Studio создаст фиксацию слияния. Отправьте
+  <code>dev</code> (<b>Отправить</b>).</li>
+</ol>
+
+<pre><code>git switch dev
+git pull
+git merge feature/x
+git push</code></pre>
+
+<p><b>Когда это действительно нужно:</b> подтянуть свежий <code>dev</code> в свою
+фичу, пока вы над ней работаете. Встаньте на <code>feature/x</code> и выберите
+<b>Объединить ветвь "dev" с ветвью "feature/x"</b> — или
+<code>git merge dev</code>.</p>
+
+<h2>Если возникли конфликты</h2>
+
+<p>Visual Studio откроет редактор конфликтов: для каждого файла выберите нужный
+вариант или объедините строки вручную, затем нажмите <b>Объединить</b> и
+зафиксируйте результат.</p>
+
+<p>Передумали — отмените слияние, пока оно не завершено:</p>
+
+<pre><code>git merge --abort</code></pre>
+
+<div class="callout callout--bad">
+  <span class="callout__label">Не делайте так</span>
+  <p>Не решайте конфликты в <code>dev</code> через <code>git push --force</code> и
+  не переключайтесь на другие ветки, пока слияние не завершено или не отменено.</p>
+</div>
+
+<h2>Проверка</h2>
+
+<div id="quiz-1"></div>
+
+<footer class="footer">
+  <p><strong>Прочитайте первоисточник:</strong>
+  <a href="https://git-scm.com/book/ru/v2/Ветвление-в-Git">Pro Git, глава 3 «Ветвление
+  в Git»</a> — разделы про слияние веток.</p>
+  <p><strong>Спросите меня.</strong> Если непонятно, какая ветка у вас приёмник или
+  что делать с конфликтом в конкретном файле — напишите в чат и покажите
+  <code>git status</code>.</p>
+  <p><strong>Смотрите также:</strong> <a href="../reference/git-branch-lifecycle.html">шпаргалка
+  по жизненному циклу ветки</a> и <a href="0003-sync-or-pull-after-merge.html">урок 03 —
+  что делать локально после слияния PR</a>.</p>
+</footer>
+
+<script src="../assets/quiz.js"></script>
+<script>
+Quiz.mount('#quiz-1', {
+  label: 'Проверка урока 02',
+  questions: [
+    {
+      q: 'Вы стоите на ветке dev. Что сделает пункт «Объединить ветвь "feature/x" с ветвью "dev"»?',
+      options: [
+        'Вольёт feature/x в dev',
+        'Вольёт dev в feature/x',
+        'Сравнит feature/x и dev',
+        'Удалит feature/x из dev'
+      ],
+      correct: 0,
+      why: 'Первая ветка в названии — источник, вторая — текущая ветка-приёмник.'
+    },
+    {
+      q: 'Что делает команда git merge feature/x, когда вы стоите на dev?',
+      options: [
+        'Вливает dev в feature/x',
+        'Вливает feature/x в dev',
+        'Создаёт ветку feature/x заново',
+        'Удаляет ветку feature/x навсегда'
+      ],
+      correct: 1,
+      why: 'git merge всегда вливает указанную ветку в текущую.'
+    },
+    {
+      q: 'Чем отменяют начатое слияние с конфликтами?',
+      options: [
+        'Командой git reset --hard',
+        'Командой git push --force',
+        'Командой git merge --abort',
+        'Командой git clean -fd'
+      ],
+      correct: 2,
+      why: 'merge --abort возвращает состояние до начала слияния и не трогает остальную работу.'
+    }
+  ]
+});
+</script>
+
+</main>
+</body>
+</html>

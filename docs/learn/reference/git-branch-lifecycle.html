@@ -11,6 +11,8 @@
 
 <nav class="lesson-nav">
   <a href="../lessons/0001-finish-feature-start-next.html">Урок 01</a>
+  <a href="../lessons/0002-merge-branches.html">Урок 02</a>
+  <a href="../lessons/0003-sync-or-pull-after-merge.html">Урок 03</a>
   <a href="git-branch-lifecycle.html" aria-current="page">Шпаргалка: ветки</a>
   <a href="../MISSION.md">Миссия</a>
 </nav>
@@ -22,32 +24,98 @@
 
 <h2>Действие в Visual Studio ↔ команда</h2>
 
+<p>Подписи даны как в русской Visual Studio (проверено по ресурсам VS 2026
+18.11.4); в скобках — английский оригинал.</p>
+
 <div class="table-scroll">
 <table>
   <thead>
     <tr><th>Что сделать</th><th>Visual Studio</th><th>Команда</th></tr>
   </thead>
   <tbody>
-    <tr><td>Создать ветку</td><td><b>Git → New Branch</b>, «Based on: dev», галочка «Checkout branch»</td><td><code>git switch -c feature/x dev</code></td></tr>
-    <tr><td>Переключиться</td><td>Git Repository → двойной клик по ветке</td><td><code>git switch dev</code></td></tr>
-    <tr><td>Забрать чужие коммиты</td><td><b>Git → Fetch</b>, потом <b>Pull</b></td><td><code>git fetch</code>, <code>git pull</code></td></tr>
-    <tr><td>Отправить свои</td><td><b>Git → Push</b></td><td><code>git push</code></td></tr>
-    <tr><td>Сделать PR</td><td><b>Git → GitHub → New Pull Request</b></td><td>—</td></tr>
-    <tr><td>Удалить ветку</td><td>Git Repository → правый клик → <b>Delete</b> (+ удалить на remote)</td><td><code>git branch -d feature/x</code></td></tr>
-    <tr><td>Проверить состояние</td><td>Git Changes: индикатор входящих/исходящих</td><td><code>git status</code></td></tr>
+    <tr><td>Создать ветку</td><td><b>Git → Создать ветвь</b>; «На основе: dev», галочка «Извлечь ветвь» (New Branch)</td><td><code>git switch -c feature/x dev</code></td></tr>
+    <tr><td>Переключиться</td><td>«Репозиторий Git» → двойной клик по ветке (Checkout / «Извлечь»)</td><td><code>git switch dev</code></td></tr>
+    <tr><td>Скачать состояние сервера</td><td><b>Git → Принести</b> (Fetch)</td><td><code>git fetch</code></td></tr>
+    <tr><td>Забрать чужие коммиты в текущую ветку</td><td><b>Git → Вытянуть</b> (Pull)</td><td><code>git pull</code></td></tr>
+    <tr><td>Отправить свои коммиты</td><td><b>Git → Отправить</b> (Push)</td><td><code>git push</code></td></tr>
+    <tr><td>Сделать всё сразу</td><td>«Изменения Git» → <b>Синхронизировать</b> (Sync) = принести + вытянуть + отправить</td><td><code>git pull</code>, затем <code>git push</code></td></tr>
+    <tr><td>Вернуть файл из ветки</td><td>«Изменения Git» → правый клик → <b>Отменить изменения</b> (Undo Changes)</td><td><code>git restore --source=HEAD --staged --worktree -- файл</code></td></tr>
+    <tr><td>Слить ветку A в текущую B</td><td>Стоя на B: правый клик по A → <b>Объединить ветвь "A" с ветвью "B"</b> (Merge)</td><td><code>git switch B</code>, затем <code>git merge A</code></td></tr>
+    <tr><td>Сделать PR</td><td><b>Git → GitHub → Создать запрос на вытягивание</b> (New Pull Request)</td><td>—</td></tr>
+    <tr><td>Удалить ветку</td><td>«Репозиторий Git» → правый клик → <b>Удалить</b>, затем <b>Удалить ветвь из удаленного расположения</b></td><td><code>git branch -d feature/x</code>, <code>git push origin --delete feature/x</code></td></tr>
+    <tr><td>Открыть терминал</td><td><b>Git → Открыть в командной строке</b></td><td>—</td></tr>
+    <tr><td>Проверить состояние</td><td>«Изменения Git»: индикатор входящих/исходящих фиксаций</td><td><code>git status</code></td></tr>
   </tbody>
 </table>
+</div>
+
+<div class="callout">
+  <span class="callout__label">Ловушка перевода</span>
+  <p><b>Принести</b> = Fetch (только скачать состояние сервера). <b>Извлечь</b> =
+  Checkout (переключиться на ветку). Слова похожи, операции разные.</p>
+</div>
+
+<div class="callout callout--bad">
+  <span class="callout__label">Ветка ≠ диск</span>
+  <p><b>Синхронизировать</b> и <b>Вытянуть</b> двигают ветку (указатель на коммит),
+  но не переписывают файлы, которые вы правили, и не лечат рассинхрон диска.
+  «Уже актуально» при старых файлах = ветка равна <code>origin/dev</code>, а
+  рабочая копия — нет. Лечится <b>Отменить изменения</b> или
+  <code>git restore --source=HEAD --staged --worktree .</code> (неотслеживаемые
+  файлы не трогает).</p>
+</div>
+
+<h2>Слияние ветвей</h2>
+
+<p>Правило одно: изменения идут <b>из источника в текущую ветку</b>. В VS имя
+пункта читается как «Объединить ветвь "<i>источник</i>" с ветвью
+"<i>текущая</i>"».</p>
+
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Задача</th><th>Visual Studio</th><th>git</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Выпустить фичу в dev</td>
+      <td>PR на GitHub → merge → встать на <code>dev</code> → <b>Вытянуть</b></td>
+      <td><code>git switch dev</code>, <code>git pull</code></td>
+    </tr>
+    <tr>
+      <td>Догнать свою ветку свежим dev</td>
+      <td>Стоя на <code>feature/x</code>: правый клик по <code>dev</code> → <b>Объединить ветвь "dev" с ветвью "feature/x"</b></td>
+      <td><code>git switch feature/x</code>, <code>git merge dev</code></td>
+    </tr>
+    <tr>
+      <td>Слить локально без PR</td>
+      <td>Встать на <code>dev</code>, <b>Вытянуть</b>, правый клик по <code>feature/x</code> → <b>Объединить ветвь "feature/x" с ветвью "dev"</b>, затем <b>Отправить</b></td>
+      <td><code>git switch dev</code>, <code>git pull</code>, <code>git merge feature/x</code>, <code>git push</code></td>
+    </tr>
+    <tr>
+      <td>Отменить начатое слияние</td>
+      <td>Отменить в редакторе конфликтов</td>
+      <td><code>git merge --abort</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout callout--bad">
+  <span class="callout__label">Нельзя</span>
+  <p>Разрешать конфликты в <code>dev</code> через <code>git push --force</code>.
+  Пока слияние не завершено или не отменено, не переключайтесь на другие ветки.</p>
 </div>
 
 <h2>Чек-лист «выпустить фичу»</h2>
 
 <ol>
-  <li><b>Fetch.</b> Есть ли входящие коммиты в целевую ветку?</li>
-  <li><b>Commit + Push.</b> Рабочее дерево чистое, ветка на GitHub.</li>
-  <li><b>PR в <code>dev</code>.</b> Описание: что изменилось, что проверено.</li>
-  <li><b>Merge PR.</b> На GitHub, кнопкой. Историю проекта не переписываем.</li>
-  <li><b>Обновить локальный <code>dev</code>.</b> Переключиться на <code>dev</code> → Pull.</li>
-  <li><b>Удалить старую ветку.</b> И локально, и на remote.</li>
+  <li><b>Принести.</b> Есть ли входящие коммиты в целевую ветку?</li>
+  <li><b>Зафиксировать и отправить.</b> Рабочее дерево чистое, ветка на GitHub.</li>
+  <li><b>Запрос на вытягивание в <code>dev</code>.</b> Описание: что изменилось,
+  что проверено.</li>
+  <li><b>Слияние PR.</b> На GitHub, кнопкой. Историю проекта не переписываем.</li>
+  <li><b>Обновить локальный <code>dev</code>.</b> Переключиться на <code>dev</code> →
+  <b>Вытянуть</b>.</li>
+  <li><b>Удалить старую ветку.</b> И локально, и в удалённом расположении.</li>
   <li><b>Новая ветка от <code>dev</code>.</b> Только теперь, не раньше.</li>
 </ol>
 
@@ -60,7 +128,7 @@
 
 <h2>Диагностика расхождений</h2>
 
-<p>Смотрите на строку <code>git status</code> (или индикатор в Git Changes):</p>
+<p>Смотрите на строку <code>git status</code> (или индикатор в «Изменениях Git»):</p>
 
 <div class="table-scroll">
 <table>
@@ -71,17 +139,22 @@
     <tr>
       <td><code>ahead by N</code></td>
       <td>Только ваши новые коммиты</td>
-      <td>Push</td>
+      <td>Отправить (Push)</td>
     </tr>
     <tr>
       <td><code>behind by N</code></td>
       <td>Только чужие новые коммиты</td>
-      <td>Pull</td>
+      <td>Вытянуть (Pull)</td>
     </tr>
     <tr>
       <td><code>diverged, N and M</code></td>
       <td>Обе стороны добавили коммиты после общего предка</td>
       <td>См. ниже</td>
+    </tr>
+    <tr>
+      <td>Ветка равна серверу, но «Изменения Git» полны правок и удалений, которых вы не делали</td>
+      <td>Диск — старый снимок, ветка — свежая (обычно после <code>reset</code> без <code>--hard</code>)</td>
+      <td>Убедиться, что своей работы там нет, затем <code>git restore --source=HEAD --staged --worktree .</code></td>
     </tr>
   </tbody>
 </table>
@@ -96,13 +169,13 @@
     <p class="card__meta">Remote — старая версия вашего же коммита</p>
     <h3>Force-with-lease</h3>
     <p>Локальная история точнее. Перезаписываем remote, но с проверкой, что там
-    ничего не появилось после вашего fetch.</p>
+    ничего не появилось после вашего последнего fetch.</p>
     <p><code>git push --force-with-lease</code></p>
   </div>
   <div class="card">
     <p class="card__meta">На remote есть работа, которой нет у вас</p>
     <h3>Merge</h3>
-    <p>Забираем чужое к себе, разрешаем конфликты, получаем merge-коммит.
+    <p>Забираем чужое к себе, разрешаем конфликты, получаем фиксацию слияния.
     Ничего не теряется, история честная.</p>
     <p><code>git pull --no-rebase</code></p>
   </div>
@@ -119,19 +192,19 @@
   <span class="callout__label">Никогда</span>
   <p><code>git push --force</code> в <code>dev</code> или <code>master</code>.
   Он затирает чужие коммиты без проверки. Для личной ветки — только
-  <code>--force-with-lease</code>.</p>
+  <code>--force-with-lease</code> и с явного согласия.</p>
 </div>
 
 <h2>Настройки Visual Studio, которые убирают половину ошибок</h2>
 
-<p><b>Git → Settings → Source Control → Git Global Settings:</b></p>
+<p><b>Git → Настройки → Глобальная конфигурация Git:</b></p>
 
 <div class="table-scroll">
 <table>
   <thead><tr><th>Настройка</th><th>Значение</th><th>Зачем</th></tr></thead>
   <tbody>
-    <tr><td>Prune remote branches during fetch</td><td>True</td><td>Удалённые ветки исчезают из списка после удаления на GitHub</td></tr>
-    <tr><td>Rebase local branch when pulling</td><td>True</td><td>Pull не плодит merge-коммиты; для личных веток безопасно</td></tr>
+    <tr><td>Урезание удаленных ветвей при принесении (Prune remote branches during fetch)</td><td>True</td><td>Удалённые ветки исчезают из списка после удаления на GitHub</td></tr>
+    <tr><td>Переместить изменения из одной ветви в другую (Rebase local branch when pulling)</td><td>True</td><td>Вытягивание не плодит фиксации слияния; для личных веток безопасно</td></tr>
     <tr><td>Enable push --force-with-lease</td><td>True</td><td>Разрешает принудительную отправку с защитой (по умолчанию выключено)</td></tr>
   </tbody>
 </table>
@@ -143,11 +216,12 @@
 <table>
   <tbody>
     <tr><td><b>Ветка</b></td><td>Подвижный указатель на коммит. Создание ветки ничего не копирует.</td></tr>
-    <tr><td><b>upstream</b></td><td>Удалённая ветка, за которой следит локальная (<code>origin/feature/x</code>).</td></tr>
-    <tr><td><b>fetch</b></td><td>Скачать состояние remote, не трогая ваши файлы.</td></tr>
-    <tr><td><b>pull</b></td><td><code>fetch</code> + merge (или rebase) в текущую ветку.</td></tr>
-    <tr><td><b>sync</b></td><td>В Visual Studio: pull, затем push. Падает, если ветки разошлись.</td></tr>
-    <tr><td><b>PR</b></td><td>Запрос на слияние ветки в целевую. Место для проверки и обсуждения.</td></tr>
+    <tr><td><b>Фиксация</b></td><td>Коммит (commit). В русской VS — «зафиксировать».</td></tr>
+    <tr><td><b>Вышестоящая ветка</b></td><td>Удалённая ветка, за которой следит локальная (upstream, <code>origin/feature/x</code>).</td></tr>
+    <tr><td><b>Принести</b></td><td>Fetch: скачать состояние remote, не трогая ваши файлы.</td></tr>
+    <tr><td><b>Вытянуть</b></td><td>Pull: fetch + merge (или rebase) в текущую ветку.</td></tr>
+    <tr><td><b>Синхронизировать</b></td><td>В Visual Studio: принести + вытянуть + отправить. Падает, если ветки разошлись. Файлы на диске не восстанавливает.</td></tr>
+    <tr><td><b>Запрос на вытягивание</b></td><td>Pull Request (PR): запрос на слияние ветки в целевую.</td></tr>
     <tr><td><b>force-with-lease</b></td><td>Перезапись remote, только если он не изменился с момента вашего fetch.</td></tr>
   </tbody>
 </table>
@@ -155,7 +229,7 @@
 
 <footer class="footer">
   <p><strong>Первоисточник:</strong>
-  <a href="https://git-scm.com/book/ru/v2/Ветвление-в-Git-О-ветвлении-в-двух-словах">Pro Git, глава 3</a>.</p>
+  <a href="https://git-scm.com/book/ru/v2/Ветвление-в-Git">Pro Git, глава 3 «Ветвление в Git»</a>.</p>
   <p><strong>Спросите преподавателя.</strong> Если непонятно, почему у вас именно
   такое состояние — покажите вывод <code>git status</code>, и мы разберём.</p>
 </footer>

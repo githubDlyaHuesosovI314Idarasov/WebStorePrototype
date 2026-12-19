@@ -43,8 +43,17 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AnonymousId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
 
                     b.Property<string>("UserId")
                         .HasColumnType("text");
@@ -53,7 +62,20 @@ namespace DAL.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("CartProducts");
+                    b.HasIndex("AnonymousId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CartProducts_AnonymousId_ProductId")
+                        .HasFilter("\"AnonymousId\" IS NOT NULL");
+
+                    b.HasIndex("UserId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CartProducts_UserId_ProductId")
+                        .HasFilter("\"UserId\" IS NOT NULL");
+
+                    b.ToTable("CartProducts", t =>
+                        {
+                            t.HasCheckConstraint("CK_CartProducts_Owner", "(\"UserId\" IS NOT NULL) <> (\"AnonymousId\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("DAL.Models.Category", b =>
@@ -85,6 +107,12 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AnonymousId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
@@ -100,7 +128,20 @@ namespace DAL.Migrations
 
                     b.HasIndex("SubcategoryId");
 
-                    b.ToTable("ComparedProducts");
+                    b.HasIndex("AnonymousId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ComparedProducts_AnonymousId_ProductId")
+                        .HasFilter("\"AnonymousId\" IS NOT NULL");
+
+                    b.HasIndex("UserId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ComparedProducts_UserId_ProductId")
+                        .HasFilter("\"UserId\" IS NOT NULL");
+
+                    b.ToTable("ComparedProducts", t =>
+                        {
+                            t.HasCheckConstraint("CK_ComparedProducts_Owner", "(\"UserId\" IS NOT NULL) <> (\"AnonymousId\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("DAL.Models.FavoriteProduct", b =>
@@ -108,6 +149,12 @@ namespace DAL.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("AnonymousId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
@@ -119,7 +166,20 @@ namespace DAL.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("FavoriteProducts");
+                    b.HasIndex("AnonymousId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_FavoriteProducts_AnonymousId_ProductId")
+                        .HasFilter("\"AnonymousId\" IS NOT NULL");
+
+                    b.HasIndex("UserId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_FavoriteProducts_UserId_ProductId")
+                        .HasFilter("\"UserId\" IS NOT NULL");
+
+                    b.ToTable("FavoriteProducts", t =>
+                        {
+                            t.HasCheckConstraint("CK_FavoriteProducts_Owner", "(\"UserId\" IS NOT NULL) <> (\"AnonymousId\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("DAL.Models.Location", b =>
@@ -536,7 +596,11 @@ namespace DAL.Migrations
                             b1.Property<Guid>("LocationId")
                                 .HasColumnType("uuid");
 
-                            b1.Property<int>("HouseNumber")
+                            b1.Property<string>("HouseNumber")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<int>("LocalityType")
                                 .HasColumnType("integer");
 
                             b1.HasKey("LocationId");
@@ -565,6 +629,10 @@ namespace DAL.Migrations
                                         .IsRequired()
                                         .HasMaxLength(100)
                                         .HasColumnType("character varying(100)");
+
+                                    b2.Property<string>("PlaceId")
+                                        .IsRequired()
+                                        .HasColumnType("text");
 
                                     b2.Property<string>("PostalCode")
                                         .IsRequired()

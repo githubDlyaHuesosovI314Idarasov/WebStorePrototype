@@ -16,19 +16,6 @@ import { NavbarComponent } from './components/navbar-component/navbar-component'
   styleUrl: './app.css',
 })
 export class App  {
-  public forecasts: WeatherForecast[] = [];
-  private http = inject(HttpClient);
-
-  getForecasts() {
-    this.http.get<WeatherForecast[]>('/weatherforecast').subscribe(
-      (result) => {
-        this.forecasts = result;
-      },
-      (error) => {
-        console.error(error);
-      }
-    );
-  }
 
   protected readonly title = signal('webstoreapp.client');
 }

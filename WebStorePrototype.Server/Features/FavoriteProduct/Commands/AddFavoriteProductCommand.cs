@@ -11,12 +11,11 @@ using FProduct = DAL.Models.FavoriteProduct;
 
 namespace WebStorePrototype.Server.Features.FavoriteProduct.Commands
 {
-    public record AddFavoriteProductCommand(Guid productId, String? userId) : IRequest<FProduct>;
+    public record AddFavoriteProductCommand(Guid productId) : IRequest<FProduct>;
 
     public class AddFavoriteProductHandler : IRequestHandler<AddFavoriteProductCommand, FProduct>
     {
-        private Repo<FProduct> _favoritesRepo; 
-        private Repo<Product> _productsRepo;
+        private 
         private RedisService<FProduct> _redisService;
 
         public AddFavoriteProductHandler(WebStoreDBContext context, RedisService<FProduct> redisService, HybridCache cache) 
@@ -31,7 +30,6 @@ namespace WebStorePrototype.Server.Features.FavoriteProduct.Commands
             var favoriteProduct = new FProduct
             {
                 ProductId = request.productId,
-                UserId = request.userId,
                 Product = await _productsRepo.GetAsync(request.productId)
             };
             await _favoritesRepo.AddAsync(favoriteProduct, cancellationToken);

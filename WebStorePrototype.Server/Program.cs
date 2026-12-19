@@ -12,6 +12,7 @@ using WebStorePrototype.Server.Extensions;
 using WebStorePrototype.Server.Features.Behaviors;
 using WebStorePrototype.Server.Models.Mapping;
 using WebStorePrototype.Server.Models.Settings;
+using WebStorePrototype.Server.Services;
 
 
 Log.Logger = new LoggerConfiguration()
@@ -156,11 +157,11 @@ try
         options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
     });
     builder.Services.AddSignalR();
-
+    builder.Services.AddScoped<IOwnerContext, OwnerContext>();
 
     if (builder.Environment.IsDevelopment())
     {
-        builder.Services.AddExternalWebStoreDBLocalContext(builder.Configuration);  // for local development dbs
+        builder.Services.AddExternalWebStoreDBLocalContext(builder.Configuration);  // for local development db
         builder.Services.AddExternalWebStoreDbDockerContext(builder.Configuration); // for docker development db
 
     }
@@ -169,7 +170,6 @@ try
         builder.Services.AddWebStoreDBLocalContext(builder.Configuration); // for production local db
         builder.Services.AddWebStoreDbDockerContext(builder.Configuration); // for docker db production
     }
-
 
     var app = builder.Build();
 

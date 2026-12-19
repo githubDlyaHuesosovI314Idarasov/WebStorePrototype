@@ -4,6 +4,7 @@ using DAL.Models;
 using DAL.Repos;
 using MassTransit;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
@@ -14,6 +15,7 @@ using Order = DAL.Models.Order;
 
 namespace WebStorePrototype.Server.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class OrderController : Controller

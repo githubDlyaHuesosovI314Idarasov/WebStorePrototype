@@ -23,7 +23,6 @@ namespace DAL.EF.Configurations
             });
             builder.HasOne(x => x.Product).WithMany(x => x.Reviews).HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
             builder.HasOne(x => x.UserStore).WithMany(x => x.Reviews).HasForeignKey(x => x.UserStoreId).OnDelete(DeleteBehavior.Cascade);
-
         }
     }
 }
